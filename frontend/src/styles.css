@@ -1,4 +1,4 @@
-﻿/*** =====================================================================   Granthika â€” application styles   Design tokens are defined in src/theme.js and mirrored to CSS custom   properties by applyCssTokens(). The fallbacks below match the light   theme so the first paint is correct before React mounts.   ===================================================================== */:root 
+/*** =====================================================================   Granthika â€” application styles   Design tokens are defined in src/theme.js and mirrored to CSS custom   properties by applyCssTokens(). The fallbacks below match the light   theme so the first paint is correct before React mounts.   ===================================================================== */:root 
 
 {  --bg: #f5f6fa;  --bg-accent: #eef0f8;  --surface: #ffffff;  --surface-2: #f5f6fa;  --surface-3: #ebedf5;  --sidebar-bg: #ffffff;  --text: #141a2e;  --text-2: #5b6478;  --text-3: #8a93a6;  --border: #e4e7f0;  --border-strong: #d3d8e5;  --primary: #5b4be8;  --primary-strong: #4338ca;  --primary-hover: #4b3fd6;  --primary-soft: #eeecff;  --primary-contrast: #ffffff;  --accent: #f59e0b;  --accent-soft: #fff4df;  --success: #0e9f6e;  --success-soft: #e6f7f0;  --warning: #b45309;  --warning-soft: #fff4e5;  --error: #dc2626;  --error-soft: #fdecec;  --info: #2563eb;  --info-soft: #e8efff;  --input-bg: #ffffff;  --menu-bg: #ffffff;  --nav-hover: #f4f5fa;  --nav-active: #eeecff;  --track: #e7eaf3;  --scrim: rgba(13, 17, 30, 0.48);  --tooltip-bg: #161b2b;  --tooltip-text: #f4f6fb;  --shadow-sm: 0 1px 2px rgba(20, 26, 46, 0.06);  --shadow-md: 0 12px 32px -16px rgba(20, 26, 46, 0.22);  --shadow-lg: 0 28px 70px -28px rgba(20, 26, 46, 0.32);  --ring: rgba(91, 75, 232, 0.24);  --hero-from: #4338ca;  --hero-to: #7c6bff;  --hero-text: #ffffff;  --hero-muted: rgba(255, 255, 255, 0.74);  --hero-glass: rgba(255, 255, 255, 0.14);  --hero-glass-hover: rgba(255, 255, 255, 0.22);  --radius-sm: 8px;  --radius-md: 10px;  --radius-lg: 14px;  --radius-xl: 18px;  --font-stack: "Plus Jakarta Sans", "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", Roboto,    "Helvetica Neue", Arial, sans-serif;  --sidebar-width: 268px;  --sidebar-collapsed-width: 84px;  --statusbar-height: 28px;
 
@@ -3019,4 +3019,270 @@
 input[type='password']::-ms-reveal,
 input[type='password']::-ms-clear {
   display: none;
+}
+
+/* Redesigned unified top navbar with browser-style rearrangeable tabs */
+.app-window-body > .app-shell {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+.app-titlebar.is-main {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 0 0 10px;
+  gap: 6px;
+  align-items: stretch;
+  background: var(--bg-accent);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+[data-theme='dark'] .app-titlebar.is-main {
+  background: var(--sidebar-bg);
+}
+.titlebar-menu-btn {
+  display: none;
+  width: 32px;
+  height: 32px;
+  align-self: center;
+  border-radius: 8px;
+}
+.titlebar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 0 10px 0 4px;
+  margin: 4px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background-color 140ms ease;
+}
+.titlebar-brand:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.app-titlebar .titlebar-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0;
+  padding: 0;
+}
+.app-titlebar.is-main .titlebar-mark {
+  width: 22px;
+  height: 22px;
+}
+.app-titlebar.is-main .titlebar-mark img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+.app-titlebar.is-main .titlebar-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.titlebar-divider {
+  width: 1px;
+  height: 18px;
+  align-self: center;
+  background: var(--border-strong);
+  margin: 0 2px;
+  flex: none;
+  opacity: 0.7;
+}
+.app-titlebar.is-main .app-tab-scroll {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding-top: 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-app-region: no-drag;
+}
+.app-titlebar.is-main .app-tab-home,
+.app-titlebar.is-main .app-tab-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 34px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+  -webkit-app-region: no-drag;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.app-titlebar.is-main .app-tab-home:hover,
+.app-titlebar.is-main .app-tab-group:hover {
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  color: var(--text);
+}
+[data-theme='dark'] .app-titlebar.is-main .app-tab-home:hover,
+[data-theme='dark'] .app-titlebar.is-main .app-tab-group:hover {
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+}
+.app-titlebar.is-main .app-tab-home.is-active,
+.app-titlebar.is-main .app-tab-home.is-active:hover,
+.app-titlebar.is-main .app-tab-group.is-active,
+.app-titlebar.is-main .app-tab-group.is-active:hover {
+  height: 37px;
+  background: var(--surface);
+  border-color: var(--border);
+  border-bottom-color: transparent;
+  color: var(--primary);
+  box-shadow: 0 -1px 6px rgba(15, 23, 42, 0.05);
+  z-index: 2;
+}
+[data-theme='dark'] .app-titlebar.is-main .app-tab-home.is-active,
+[data-theme='dark'] .app-titlebar.is-main .app-tab-home.is-active:hover,
+[data-theme='dark'] .app-titlebar.is-main .app-tab-group.is-active,
+[data-theme='dark'] .app-titlebar.is-main .app-tab-group.is-active:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+  box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.32);
+}
+.app-titlebar.is-main .app-tab-home {
+  gap: 6px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.app-titlebar.is-main .app-tab-group .app-tab-main,
+.app-titlebar.is-main .app-tab-group .app-tab-main:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 4px 0 11px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: inherit;
+}
+.app-titlebar.is-main .app-tab-icon {
+  flex: none;
+  opacity: 0.85;
+}
+.app-titlebar.is-main .app-tab-group.is-active .app-tab-icon {
+  color: var(--primary);
+}
+[data-theme='dark'] .app-titlebar.is-main .app-tab-group.is-active .app-tab-icon {
+  color: #60a5fa;
+}
+.app-titlebar.is-main .app-tab-label {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-titlebar.is-main .app-tab-close {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.app-titlebar.is-main .app-tab-close:hover {
+  background: var(--error-soft);
+  color: var(--error);
+}
+.app-titlebar.is-main .app-tab-group.is-dragging {
+  transition: none !important;
+  cursor: grabbing;
+  opacity: 0.96;
+  box-shadow: var(--shadow-md);
+  z-index: 10 !important;
+}
+.app-titlebar.is-main .app-tab-close-all {
+  align-self: center;
+  height: 26px;
+  margin-left: 4px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  -webkit-app-region: no-drag;
+}
+.app-titlebar.is-main .titlebar-drag {
+  flex: 1;
+  min-width: 32px;
+  height: 100%;
+}
+.app-sidebar .sidebar-collapse {
+  top: 12px;
+  right: -12px;
+}
+.app-shell.is-collapsed .sidebar-nav {
+  padding: 14px 9px 10px;
+}
+.app-shell.is-collapsed .sidebar-section-label:first-child {
+  display: none;
+}
+@media (max-width: 900px) {
+  .titlebar-menu-btn {
+    display: inline-flex;
+  }
+  .app-sidebar {
+    top: 44px;
+  }
+  .app-sidebar .sidebar-collapse {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .app-titlebar.is-main .app-tab-label {
+    max-width: 105px;
+  }
+  .app-titlebar.is-main .app-tab-close-all span {
+    display: none;
+  }
+  .app-titlebar.is-main .app-tab-close-all {
+    width: 26px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* Dashboard KPI icon pills in light and dark themes */
+.sh-kpi-icon-pill {
+  color: var(--kpi-color, #2563eb);
+  background-color: var(--kpi-bg, #eff6ff);
+}
+[data-theme='dark'] .sh-kpi-icon-pill {
+  color: color-mix(in srgb, var(--kpi-color, #2563eb) 72%, #ffffff);
+  background-color: color-mix(in srgb, var(--kpi-color, #2563eb) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--kpi-color, #2563eb) 28%, transparent);
 }

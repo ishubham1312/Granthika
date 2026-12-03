@@ -23,7 +23,7 @@ function KpiMetricCard({ label, value, note, Icon, color = '#2563EB', bg = '#EFF
     <div className="sh-kpi-card">
       <div className="sh-kpi-head">
         <span className="sh-kpi-label">{label}</span>
-        <span className="sh-kpi-icon-pill" style={{ color, backgroundColor: bg }}>
+        <span className="sh-kpi-icon-pill" style={{ '--kpi-color': color, '--kpi-bg': bg }}>
           <Icon sx={{ fontSize: 17 }} />
         </span>
       </div>

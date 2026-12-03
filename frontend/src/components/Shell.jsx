@@ -16,12 +16,8 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material'
-import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined'
-import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined'
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
+import TitleBar from './TitleBar'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
-import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined'
-import ClearAllOutlinedIcon from '@mui/icons-material/ClearAllOutlined'
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined'
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined'
 import CollectionsBookmarkOutlinedIcon from '@mui/icons-material/CollectionsBookmarkOutlined'
@@ -364,6 +360,24 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
     setMobileOpen(false)
   }, [])
 
+  const reorderTabs = useCallback((fromIndex, toIndex) => {
+    setTabs((current) => {
+      if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= current.length ||
+        toIndex >= current.length ||
+        fromIndex === toIndex
+      ) {
+        return current
+      }
+      const next = [...current]
+      const [moved] = next.splice(fromIndex, 1)
+      next.splice(toIndex, 0, moved)
+      return next
+    })
+  }, [])
+
   const doLogout = async () => {
     setLogoutOpen(false)
     await onLogout()
@@ -402,34 +416,30 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
   const logoSrc = mode === 'dark' ? './assets/dark.png' : './assets/Light.png'
 
   return (
-    <Box
-      className={[
-        'app-shell',
-        collapsed && !isMobile ? 'is-collapsed' : '',
-        mobileOpen ? 'is-mobile-open' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      <aside className="app-sidebar" aria-label="Primary navigation">
-        <div className="sidebar-brand">
-          <button type="button" className="sidebar-brand-button" onClick={goHome} aria-label="Go to dashboard">
-            <span className="sidebar-mark">
-              <img src={logoSrc} alt="" />
-            </span>
-            <span className="sidebar-brand-text">
-              <span className="sidebar-brand-name">Granthika</span>
-              <span className="sidebar-brand-sub">Library Workspace</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            className="sidebar-menu-btn"
-            onClick={toggleSidebar}
-            aria-label="Open navigation"
-          >
-            <MenuOutlinedIcon />
-          </button>
+    <>
+      <TitleBar
+        isLogin={false}
+        title="Granthika"
+        tabs={tabs}
+        activeTab={active}
+        modules={MODULES}
+        onGoHome={goHome}
+        onSelectTab={setActive}
+        onCloseTab={closeTab}
+        onReorderTabs={reorderTabs}
+        onClearTabs={clearTabs}
+        onToggleMobileMenu={toggleSidebar}
+      />
+      <Box
+        className={[
+          'app-shell',
+          collapsed && !isMobile ? 'is-collapsed' : '',
+          mobileOpen ? 'is-mobile-open' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <aside className="app-sidebar" aria-label="Primary navigation">
           <button
             type="button"
             className="sidebar-collapse"
@@ -439,7 +449,6 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
           >
             {collapsed ? <ChevronRightOutlinedIcon fontSize="small" /> : <ChevronLeftOutlinedIcon fontSize="small" />}
           </button>
-        </div>
 
         <nav className="sidebar-nav">
           <div className="sidebar-section-label">Workspace</div>
@@ -512,48 +521,6 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
       ) : null}
 
       <div className="app-main">
-        <div className="app-tabbar">
-          <div className="app-tab-scroll" role="tablist" aria-label="Open workspaces">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!active}
-              className={`app-tab app-tab-home${!active ? ' is-active' : ''}`}
-              onClick={goHome}
-            >
-              <HomeOutlinedIcon fontSize="small" />
-              <span>Dashboard</span>
-            </button>
-            {tabs.map((tab) => (
-              <div key={tab.id} className={`app-tab-group${tab.id === active ? ' is-active' : ''}`}>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab.id === active}
-                  className="app-tab app-tab-main"
-                  onClick={() => setActive(tab.id)}
-                >
-                  <span className="app-tab-label">{tab.title}</span>
-                </button>
-                <button
-                  type="button"
-                  className="app-tab-close"
-                  onClick={() => closeTab(tab.id)}
-                  aria-label={`Close ${tab.title}`}
-                >
-                  <CloseOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
-              </div>
-            ))}
-          </div>
-          {tabs.length > 0 ? (
-            <button type="button" className="app-tab-close-all" onClick={clearTabs}>
-              <ClearAllOutlinedIcon sx={{ fontSize: 16 }} />
-              <span>Close all</span>
-            </button>
-          ) : null}
-        </div>
-
         <main className="app-content">
           <ErrorBoundary>
             <Suspense fallback={<ModuleLoading />}>
@@ -709,6 +676,7 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+      </Box>
+    </>
   )
 }

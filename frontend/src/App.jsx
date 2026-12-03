@@ -90,11 +90,7 @@ export default function App() {
 
   return (
     <div className="app-window-root">
-      <TitleBar
-        isLogin={isLogin}
-        title="Granthika"
-        subtitle={session?.library?.name || ''}
-      />
+      {!session ? <TitleBar isLogin title="Granthika" /> : null}
       <div className="app-window-body">
         {booting ? (
           <Box className="boot-screen">
