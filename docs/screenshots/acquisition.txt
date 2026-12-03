@@ -1,0 +1,453 @@
+SOUL
+3.0
+Suggestions
+Orders
+Accessioning
+Payment
+Request (A)
+Approval Process (A)
+Select for Approval (A)
+Direct Approval (A)
+Gratis Item (A)
+Export And Delete Rejected (A)
+Reports
+Refresh
+
+TOTAL REQUESTS
+
+8,593
+
+APPROVED
+
+894
+
+ORDERED
+
+6,156
+
+RECEIVED
+
+514
+
+VENDORS
+
+1,219
+
+ORDERS
+
+310
+
+Status
+​
+Status
+​
+Search
+New Request
+
+8593 request(s)
+
+Request No	Date	Status	Title	Author	Requested By	Req.	Appr.	Price	
+8650	18-04-2026	
+Ordered
+	Godan	Premchand	—	1	1	0.00	
+
+8645	18-04-2026	
+Ordered
+	Unix: Concepts and Applications	Das	DHARMENDRA KUMAR (N2V8XX150001)	1	1	0.00	
+
+8635	18-04-2026	
+Approved
+	Routledge handbook of social science	Singh	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8649	19-11-2025	
+Ordered
+	Unix: Concepts and Applications	Das	DHARMENDRA KUMAR (N2V8XX150001)	1	1	0.00	
+
+8648	19-11-2025	
+Ordered
+	Understanding Deep Learning	Prince	DHARMENDRA KUMAR (N2V8XX150001)	1	1	0.00	
+
+8647	19-11-2025	
+Ordered
+	Machine Learning using Python	Pradhan	DHARMENDRA KUMAR (N2V8XX150001)	1	1	0.00	
+
+8646	19-11-2025	
+Ordered
+	Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow: Concepts, Tools, and Techniques to Build Intelligent Systems	Geron	DHARMENDRA KUMAR (N2V8XX150001)	1	1	0.00	
+
+8644	19-11-2025	
+Approved
+	Understanding Deep Learning	Prince	DHARMENDRA KUMAR (N2V8XX150001)	1	1	0.00	
+
+8643	19-11-2025	
+Approved
+	Machine Learning using Python	Pradhan	DHARMENDRA KUMAR (N2V8XX150001)	1	1	0.00	
+
+8642	19-11-2025	
+Approved
+	Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow: Concepts, Tools, and Techniques to Build Intelligent Systems	Geron	DHARMENDRA KUMAR (N2V8XX150001)	1	1	0.00	
+
+8641	12-11-2025	
+Approved
+	Machine Learning using Python	Pradhan	Dharmendra Kumar (N3V8WU150001)	1	1	0.00	
+
+8640	12-11-2025	
+Ordered
+	Machine Learning using python	Pradhan	Dharmendra Kumar (N3V8WU150001)	1	1	0.00	
+
+8639	12-11-2025	
+Ordered
+	Unix: Concepts and applications	Das	Dharmendra Kumar (N3V8WU150001)	1	1	0.00	
+
+8638	12-11-2025	
+Ordered
+	Understanding Deep Learning	Prince	Dharmendra Kumar (N3V8WU150001)	1	1	0.00	
+
+8637	12-11-2025	
+Ordered
+	Hands-on Machine Learning with Scikit-Learn, Keras, and TensorFLow : Concepts, Tools, and Techniques to build intelligent systems	Geron	Dharmendra Kumar (N3V8WU150001)	1	1	0.00	
+
+8636	12-11-2025	
+Ordered
+	Hands-on Machine Learning with Scikit-Learn, Keras and Tensor Flow: COncepts, tools, and Techniques to build intelligent systems	Geron	Dharmendra Kumar (N3V8WU150001)	1	1	0.00	
+
+8634	12-11-2025	
+Ordered
+	Routledge HAndbook of Social Psychology of Tourism	Gursoy	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8633	06-11-2025	
+Approved
+	Tourism, Religion and Spiritual Journeys	Dallen Timothy, Daniel Olsen	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8632	06-11-2025	
+Approved
+	Handbook of Tourism and Quality-of-Life Research	Muzaffer Uysal, Richard Perdue, M. Joseph Sirgy	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8631	06-11-2025	
+Ordered
+	Routledge Handbook of Social Psychology of Tourism	Dogan Gursoy, Sedat Çelik	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8630	06-11-2025	
+Approved
+	Destination Noida	Mitra S.	Shyju P.J (PA196K160002)	2	2	0.00	
+
+8629	06-11-2025	
+Approved
+	Contemporary Religious Tourism	Marco Valeri	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8628	06-11-2025	
+Approved
+	Pilgrims: values and identities	Darius Liutikas	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8627	06-11-2025	
+Approved
+	Emerging Voices for Animals in Tourism	Jes Hooper, Carol Kline	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8626	06-11-2025	
+Approved
+	Contemporary Tourist Behaviour	David Bowen	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8625	06-11-2025	
+Approved
+	Tourist behaviour: an international perspective	M. Kozak, N. Kozak	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8624	06-11-2025	
+Approved
+	Tourism, Religion and Spiritual Journeys	Dallen Timothy, Daniel Olsen	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8623	06-11-2025	
+Approved
+	Muzaffer Uysal, Richard Perdue, M. Joseph Sirgy	Muzaffer Uysal, Richard Perdue, M. Joseph Sirgy	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8622	06-11-2025	
+Approved
+	Dogan Gursoy, Sedat Çelik	Dogan Gursoy, Sedat Çelik	Shyju P.J (PA196K160002)	3	3	0.00	
+
+8621	02-09-2025	
+Approved
+	कार्यालयी हिन्दी एवं कम्प्यूटर अनुप्रयोग	निरंजन सहाय	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8620	02-09-2025	
+Approved
+	काँधों पर घर	प्रज्ञा	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8619	02-09-2025	
+Approved
+	कहानियाँ दूसरी दुनिया की	संपादक अनीता गोपेश	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8618	02-09-2025	
+Approved
+	हिन्दी-पत्रकारिता के प्रतिमान	सतीश कुमार राय	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8617	02-09-2025	
+Approved
+	चंद्रशेखर आजाद: मिथक बनाम यथार्थ	प्रताप गोपेन्द्र	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8616	02-09-2025	
+Approved
+	भोजपुरी लोकसाहित्य	संपादक प्रकाश उदय, गोरखनाथ	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8615	01-09-2025	
+Approved
+	भाषायी स्वत्त्वबोध और हिन्दी	सदानन्दप्रसाद गुप्त	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8614	01-09-2025	
+Approved
+	भारतीय संविधान की निर्माण-यात्रा	अनूप बरनवाल	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8613	01-09-2025	
+Approved
+	भारतीय भाषा में हाई कोर्ट की वकालत	अनूप बरनवाल	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8612	01-09-2025	
+Approved
+	भारत में भक्ति	संपादक सुजीत कुमार सिंह	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8611	01-09-2025	
+Approved
+	अवध के प्रमुख व्रत-पर्व-त्योहार एवं रीति-रिवाज	विद्या विन्दु सिंह	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8610	01-09-2025	
+Approved
+	अंग्रेजी राज और हिन्दी की प्रतिबन्धित पत्रकारिता	संतोष भदौरिया	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8609	01-09-2025	
+Approved
+	आत्मकथा के इलाक़े में	भरत सिंह	Dewendra Kumar Singh (NOV81W160001)	1	1	0.00	
+
+8608	16-07-2025	
+Ordered
+	Additive Number Theory: Inverse Problems and the Geometry of Sumsets	Melvyn B. Nathanson	Anup Deep Yadav (PGC34S150019)	1	20	0.00	
+
+8607	16-07-2025	
+Ordered
+	Additive Number Theory	Melvyn B. Nathanson	Anup Deep Yadav (PGC34S150019)	1	1	0.00	
+
+8606	10-07-2025	
+Ordered
+	प्रबन्धकीय अर्थशास्त्र	झिंगन	Akhilesh Kumar (PG574C130186)	1	1	0.00	
+
+8605	10-07-2025	
+Ordered
+	प्रबन्ध लेखांकन	एवं राव नागेश्वर	Akhilesh Kumar (PG574C130186)	1	1	0.00	
+
+8604	10-07-2025	
+Ordered
+	प्रतिभूति विश्लेषण एवं पोर्टफोलियो प्रबन्ध	एवं भाटिया के.	Akhilesh Kumar (PG574C130186)	1	1	0.00	
+
+8603	10-07-2025	
+Approved
+	प्रतिभूति विश्लेषण एवं पोर्टफोलियो प्रबन्ध	एवं भाटिया के.	Akhilesh Kumar (PG574C130186)	1	1	0.00	
+
+8602	09-07-2025	
+Ordered
+	Sculptural in the (Post-) Digital Age	Kölmel	Aanchal Sharma (UGAXTK120167)	1	1	0.00	
+
+8601	09-07-2025	
+Ordered
+	Objects and	Beaucamp	Aanchal Sharma (UGAXTK120167)	1	1	0.00	
+
+8600	09-07-2025	
+Ordered
+	Toward a New Culture	Bauer	Aanchal Sharma (UGAXTK120167)	1	1	0.00	
+
+8599	09-07-2025	
+Ordered
+	The Sculptural in the (Post-) Digital Age	Kölmel	Aanchal Sharma (UGAXTK120167)	1	1	0.00	
+
+8598	09-07-2025	
+Ordered
+	Objects and Organisms	Beaucamp	Aanchal Sharma (UGAXTK120167)	1	1	0.00	
+
+8597	09-07-2025	
+Ordered
+	Toward a New Culture of the Material	Bauer	Aanchal Sharma (UGAXTK120167)	1	1	0.00	
+
+8596	08-07-2025	
+Ordered
+	Introduction to genetics : a molecular approach /	Brown	Aishwarrya Agarwal (PGC74S130025)	0	0	0.00	
+
+8595	03-07-2025	
+Ordered
+	????? ?????	भूषण	Dharmendra Kumar (N2V8XX150001)	1	1	0.00	
+
+8594	03-07-2025	
+Ordered
+	??????? ??? ???????? ??????	भारती	Dharmendra Kumar (N2V8XX150001)	1	1	0.00	
+
+8593	11-06-2025	
+Approved
+	God of small things	Roy	—	1	1	0.00	
+
+8592	29-08-2024	
+Approved
+	Women and Contemporary Art in the Gulf	DeTurk	—	1	1	0.00	
+
+8591	29-08-2024	
+Approved
+	Toxic Heritage	Kryder-Reid	—	1	1	0.00	
+
+8590	29-08-2024	
+Approved
+	Tourism and Heritage in the Chornobyl Exclusion Zone	Banaszkiewicz	—	1	1	0.00	
+
+8589	29-08-2024	
+Approved
+	Time and the Museum	Walklate	—	1	1	0.00	
+
+8588	29-08-2024	
+Approved
+	Theorizing Equity in the Museum	Bevan	—	1	1	0.00	
+
+8587	29-08-2024	
+Approved
+	The Sustainable Museum	Garthe	—	1	1	0.00	
+
+8586	29-08-2024	
+Approved
+	The Routledge Handbook of Heritage and the Law	Lixinski	—	1	1	0.00	
+
+8585	29-08-2024	
+Approved
+	The Museums and Collections of Higher Education	Simpson	—	1	1	0.00	
+
+8584	29-08-2024	
+Approved
+	The Heritage Corridor	Byrne	—	1	1	0.00	
+
+8583	29-08-2024	
+Approved
+	The Future of Religious Heritage	de Jong	—	1	1	0.00	
+
+8582	29-08-2024	
+Approved
+	The Future of Digital Data, Heritage and Curation	Cameron	—	1	1	0.00	
+
+8581	29-08-2024	
+Approved
+	The Digital Humanities Coursebook	Drucker	—	1	1	0.00	
+
+8580	29-08-2024	
+Approved
+	The Changing Museum	Gray	—	1	1	0.00	
+
+8579	29-08-2024	
+Approved
+	Role-play as a Heritage Practice	Mochocki	—	1	1	0.00	
+
+8578	29-08-2024	
+Approved
+	Reflections on Critical Museology	Lorente	—	1	1	0.00	
+
+8577	29-08-2024	
+Approved
+	Public Libraries and Marxism	Pateman	—	1	1	0.00	
+
+8576	29-08-2024	
+Approved
+	Practitioner Perspectives on Intangible Cultural Heritage	Orr	—	1	1	0.00	
+
+8575	29-08-2024	
+Approved
+	Practicing Social Justice in Libraries	Brissett	—	1	1	0.00	
+
+8574	29-08-2024	
+Approved
+	Positioning the Academic Library within the University	Appleton	—	1	1	0.00	
+
+8573	29-08-2024	
+Approved
+	Music and Heritage	Maloney	—	1	1	0.00	
+
+8572	29-08-2024	
+Approved
+	Museums, Societies and the Creation of Value	Morphy	—	1	1	0.00	
+
+8571	29-08-2024	
+Approved
+	Museums, Refugees and Communities	Sergi	—	1	1	0.00	
+
+8570	29-08-2024	
+Approved
+	Museums, Children and Social Action	Shaffer	—	1	1	0.00	
+
+8569	29-08-2024	
+Approved
+	Museums, Art and Inclusion in a Climate Emergency	Baker	—	1	1	0.00	
+
+8568	29-08-2024	
+Approved
+	Museums of Language and the Display of Intangible Cultural Heritage	Sönmez	—	1	1	0.00	
+
+8567	29-08-2024	
+Approved
+	Museums for Peace	Apsel	—	1	1	0.00	
+
+8566	29-08-2024	
+Approved
+	Museums as Agents for Social Change	Chipangura	—	1	1	0.00	
+
+8565	29-08-2024	
+Approved
+	Museums and Well-being	Cull	—	1	1	0.00	
+
+8564	29-08-2024	
+Approved
+	Museums and Societal Collapse	Janes	—	1	1	0.00	
+
+8563	29-08-2024	
+Approved
+	Museums and Social Responsibility	Coffee	—	1	1	0.00	
+
+8562	29-08-2024	
+Approved
+	Museums and Interactive Virtual Learning	Mitchell	—	1	1	0.00	
+
+8561	29-08-2024	
+Approved
+	Museum Objects, Health and Healing	Cowan	—	1	1	0.00	
+
+8560	29-08-2024	
+Approved
+	Museum Innovation	Eid	—	1	1	0.00	
+
+8559	29-08-2024	
+Approved
+	Museum Exhibitions and Suspense	Karbe	—	1	1	0.00	
+
+8558	29-08-2024	
+Approved
+	Mind Museums	Lanz	—	1	1	0.00	
+
+8557	29-08-2024	
+Approved
+	Mapping a New Museum	Osorio Sunnucks	—	1	1	0.00	
+
+8556	29-08-2024	
+Approved
+	Library and Information Studies for Arctic Social Sciences and Humanities	Acadia	—	1	1	0.00	
+
+8555	29-08-2024	
+Approved
+	Libraries, Archives, and Museums in Transition	Hvenegaard Rasmussen	—	1	1	0.00	
+
+8554	29-08-2024	
+Approved
+	Intangible Cultural Heritage and Sustainable Development	Bortolotto	—	1	1	0.00	
+
+8553	29-08-2024	
+Approved
+	Human Rights Museums	Carter	—	1	1	0.00	
+
+8552	29-08-2024	
+Approved
+	Histories of Exhibition Design in the Museum	Guy	—	1	1	0.00	
+
+8551	29-08-2024	
+Approved
+	Heritage, Conflict, and Peace-Building	Lixinski	—	1	1	0.00	
+
+Page 1 of 86  ·  8593 records
+
+Previous
+Next

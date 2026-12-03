@@ -1,0 +1,31 @@
+SOUL
+3.0
+Titles
+Suggestions
+Subscription
+Check-In
+Commercial Binding
+In-House Binding
+Payment
+Title Entry (S)
+Title Update (S)
+MARC21 Entry/Edit (S)
+Article Indexing (S)
+Reports
+Refresh
+
+SERIAL TITLES
+
+618
+
+SUBSCRIPTIONS
+
+942
+
+ACTIVE
+
+937
+
+SUPPLIERS
+
+493

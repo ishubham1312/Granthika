@@ -1,0 +1,2803 @@
+{
+  "goal": "C:\\Users\\DELL\\Desktop\\granthika\\docs\\presentation\\goal.json",
+  "themePack": "theme02",
+  "slideCount": 10,
+  "slides": [
+    {
+      "slide": 1,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page056",
+          "label": "策略路线 · Roadmap",
+          "roles": [
+            "relationship",
+            "process",
+            "actions"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 20
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "phases",
+                "role": "step",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "phaseCount",
+                "itemShape": {
+                  "period": "string",
+                  "title": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "period": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 48
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page027",
+          "label": "图文卡组 · Card Grid",
+          "roles": [
+            "image"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 50
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "cards",
+                "role": "list-item",
+                "visibleCount": 4,
+                "maxCount": 4,
+                "countKey": "cardCount",
+                "itemShape": {
+                  "title": "string",
+                  "desc": "string",
+                  "tag": "string"
+                },
+                "itemFields": {
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  },
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  }
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 0,
+                "maxCount": 1,
+                "countKey": null,
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page024",
+          "label": "案例聚焦 · Spotlight",
+          "roles": [
+            "case",
+            "image"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 77
+              },
+              {
+                "key": "stat.value",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "stat.unit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "stat.caption",
+                "role": "body",
+                "type": "string",
+                "maxChars": 36
+              },
+              {
+                "key": "caption",
+                "role": "body",
+                "type": "string",
+                "maxChars": 36
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "points",
+                "role": "list-item",
+                "visibleCount": 3,
+                "maxCount": 4,
+                "countKey": "pointCount",
+                "itemShape": {
+                  "title": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 1,
+                "maxCount": 1,
+                "countKey": "imageCount",
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 2,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page074",
+          "label": "封底结语 · Closing",
+          "roles": [
+            "result",
+            "closing"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "ghost",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "statement",
+                "role": "title",
+                "type": "string",
+                "maxChars": 20
+              },
+              {
+                "key": "statementEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "sub",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "signature.org",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 31
+              },
+              {
+                "key": "signature.date",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "signature.note",
+                "role": "body",
+                "type": "string",
+                "maxChars": 45
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [],
+            "media": []
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page058",
+          "label": "优先金字塔 · Pyramid",
+          "roles": [],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 76
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "tiers",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "tierCount",
+                "itemShape": {
+                  "tag": "string",
+                  "title": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 44
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page029",
+          "label": "案例图集 · Gallery",
+          "roles": [
+            "case",
+            "image"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 58
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "captions",
+                "role": "misc",
+                "visibleCount": 4,
+                "maxCount": 4,
+                "countKey": null,
+                "itemShape": "string",
+                "item": {
+                  "role": "eyebrow",
+                  "maxChars": 18
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 4,
+                "maxCount": 4,
+                "countKey": "imageCount",
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 3,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page043",
+          "label": "声音墙 · Voices",
+          "roles": [
+            "image",
+            "team"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 58
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "voices",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 4,
+                "countKey": "voiceCount",
+                "itemShape": {
+                  "quote": "string",
+                  "name": "string",
+                  "role": "string",
+                  "caption": "string"
+                },
+                "itemFields": {
+                  "quote": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 40
+                  },
+                  "name": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "role": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "caption": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 0,
+                "maxCount": 1,
+                "countKey": null,
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page053",
+          "label": "进程图带 · Storyboard",
+          "roles": [
+            "case",
+            "image",
+            "process"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "steps",
+                "role": "step",
+                "visibleCount": 4,
+                "maxCount": 4,
+                "countKey": "stepCount",
+                "itemShape": {
+                  "tag": "string",
+                  "title": "string",
+                  "note": "string"
+                },
+                "itemFields": {
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "note": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 4,
+                "maxCount": 4,
+                "countKey": "imageCount",
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page066",
+          "label": "三球串联 · Spheres",
+          "roles": [],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 76
+              },
+              {
+                "key": "ghost",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              }
+            ],
+            "arrays": [
+              {
+                "key": "nodes",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "nodeCount",
+                "itemShape": {
+                  "tag": "string",
+                  "label": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              },
+              {
+                "key": "connectors",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": null,
+                "itemShape": {
+                  "label": "string"
+                },
+                "itemFields": {
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 4,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page013",
+          "label": "案例图景 · Showcase",
+          "roles": [
+            "case",
+            "image"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "stat.value",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "stat.unit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "stat.caption",
+                "role": "body",
+                "type": "string",
+                "maxChars": 36
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "captions",
+                "role": "misc",
+                "visibleCount": 5,
+                "maxCount": 5,
+                "countKey": null,
+                "itemShape": "string",
+                "item": {
+                  "role": "eyebrow",
+                  "maxChars": 18
+                }
+              },
+              {
+                "key": "tags",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": null,
+                "itemShape": "string",
+                "item": {
+                  "role": "eyebrow",
+                  "maxChars": 18
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 3,
+                "maxCount": 5,
+                "countKey": "imageCount",
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page058",
+          "label": "优先金字塔 · Pyramid",
+          "roles": [],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 76
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "tiers",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "tierCount",
+                "itemShape": {
+                  "tag": "string",
+                  "title": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 44
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page053",
+          "label": "进程图带 · Storyboard",
+          "roles": [
+            "case",
+            "image",
+            "process"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "steps",
+                "role": "step",
+                "visibleCount": 4,
+                "maxCount": 4,
+                "countKey": "stepCount",
+                "itemShape": {
+                  "tag": "string",
+                  "title": "string",
+                  "note": "string"
+                },
+                "itemFields": {
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "note": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 4,
+                "maxCount": 4,
+                "countKey": "imageCount",
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 5,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page066",
+          "label": "三球串联 · Spheres",
+          "roles": [],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 76
+              },
+              {
+                "key": "ghost",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              }
+            ],
+            "arrays": [
+              {
+                "key": "nodes",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "nodeCount",
+                "itemShape": {
+                  "tag": "string",
+                  "label": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              },
+              {
+                "key": "connectors",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": null,
+                "itemShape": {
+                  "label": "string"
+                },
+                "itemFields": {
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page027",
+          "label": "图文卡组 · Card Grid",
+          "roles": [
+            "image"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 50
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "cards",
+                "role": "list-item",
+                "visibleCount": 4,
+                "maxCount": 4,
+                "countKey": "cardCount",
+                "itemShape": {
+                  "title": "string",
+                  "desc": "string",
+                  "tag": "string"
+                },
+                "itemFields": {
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  },
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  }
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 0,
+                "maxCount": 1,
+                "countKey": null,
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page006",
+          "label": "研究方法 · Method",
+          "roles": [
+            "context"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "intro",
+                "role": "body",
+                "type": "string",
+                "maxChars": 69
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "cards",
+                "role": "list-item",
+                "visibleCount": 3,
+                "maxCount": 4,
+                "countKey": "cardCount",
+                "itemShape": {
+                  "tag": "string",
+                  "title": "string",
+                  "axis": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "axis": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 48
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 6,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page071",
+          "label": "维恩交集 · Venn",
+          "roles": [],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 72
+              },
+              {
+                "key": "centerLabel",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "centerSub",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "centerKicker",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "insightText",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 42
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "sets",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "setCount",
+                "itemShape": {
+                  "label": "string",
+                  "sub": "string"
+                },
+                "itemFields": {
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "sub": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              },
+              {
+                "key": "pairs",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": null,
+                "itemShape": {
+                  "label": "string"
+                },
+                "itemFields": {
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page043",
+          "label": "声音墙 · Voices",
+          "roles": [
+            "image",
+            "team"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 58
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "voices",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 4,
+                "countKey": "voiceCount",
+                "itemShape": {
+                  "quote": "string",
+                  "name": "string",
+                  "role": "string",
+                  "caption": "string"
+                },
+                "itemFields": {
+                  "quote": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 40
+                  },
+                  "name": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "role": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "caption": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 0,
+                "maxCount": 1,
+                "countKey": null,
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page025",
+          "label": "沉浸大图 · Feature",
+          "roles": [
+            "image"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "stat.value",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "stat.unit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "stat.caption",
+                "role": "body",
+                "type": "string",
+                "maxChars": 36
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "captions",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": null,
+                "itemShape": "string",
+                "item": {
+                  "role": "eyebrow",
+                  "maxChars": 18
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 1,
+                "maxCount": 3,
+                "countKey": "imageCount",
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 7,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page056",
+          "label": "策略路线 · Roadmap",
+          "roles": [
+            "relationship",
+            "process",
+            "actions"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 20
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "phases",
+                "role": "step",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "phaseCount",
+                "itemShape": {
+                  "period": "string",
+                  "title": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "period": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 48
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page007",
+          "label": "报告目录 · Agenda",
+          "roles": [
+            "breakdown",
+            "closing"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 66
+              },
+              {
+                "key": "leadKicker",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "chapterUnit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "items",
+                "role": "list-item",
+                "visibleCount": 6,
+                "maxCount": 6,
+                "countKey": "itemCount",
+                "itemShape": {
+                  "title": "string",
+                  "sub": "string"
+                },
+                "itemFields": {
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "sub": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page024",
+          "label": "案例聚焦 · Spotlight",
+          "roles": [
+            "case",
+            "image"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 77
+              },
+              {
+                "key": "stat.value",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "stat.unit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "stat.caption",
+                "role": "body",
+                "type": "string",
+                "maxChars": 36
+              },
+              {
+                "key": "caption",
+                "role": "body",
+                "type": "string",
+                "maxChars": 36
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "points",
+                "role": "list-item",
+                "visibleCount": 3,
+                "maxCount": 4,
+                "countKey": "pointCount",
+                "itemShape": {
+                  "title": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 1,
+                "maxCount": 1,
+                "countKey": "imageCount",
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 8,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page006",
+          "label": "研究方法 · Method",
+          "roles": [
+            "context"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "intro",
+                "role": "body",
+                "type": "string",
+                "maxChars": 69
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "cards",
+                "role": "list-item",
+                "visibleCount": 3,
+                "maxCount": 4,
+                "countKey": "cardCount",
+                "itemShape": {
+                  "tag": "string",
+                  "title": "string",
+                  "axis": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "tag": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "axis": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 48
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page056",
+          "label": "策略路线 · Roadmap",
+          "roles": [
+            "relationship",
+            "process",
+            "actions"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 20
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "phases",
+                "role": "step",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "phaseCount",
+                "itemShape": {
+                  "period": "string",
+                  "title": "string",
+                  "desc": "string"
+                },
+                "itemFields": {
+                  "period": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "desc": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 48
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page022",
+          "label": "今昔对照 · Delta",
+          "roles": [
+            "comparison"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "from.value",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "from.unit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "from.label",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "to.value",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "to.unit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "to.label",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "delta.value",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "delta.dir",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "delta.label",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "caption",
+                "role": "body",
+                "type": "string",
+                "maxChars": 69
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "support",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "supportCount",
+                "itemShape": {
+                  "value": "string",
+                  "unit": "string",
+                  "label": "string"
+                },
+                "itemFields": {
+                  "value": {
+                    "role": "metric",
+                    "type": "string",
+                    "maxChars": 9
+                  },
+                  "unit": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 9,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page013",
+          "label": "案例图景 · Showcase",
+          "roles": [
+            "case",
+            "image"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "stat.value",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              },
+              {
+                "key": "stat.unit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "stat.caption",
+                "role": "body",
+                "type": "string",
+                "maxChars": 36
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "captions",
+                "role": "misc",
+                "visibleCount": 5,
+                "maxCount": 5,
+                "countKey": null,
+                "itemShape": "string",
+                "item": {
+                  "role": "eyebrow",
+                  "maxChars": 18
+                }
+              },
+              {
+                "key": "tags",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": null,
+                "itemShape": "string",
+                "item": {
+                  "role": "eyebrow",
+                  "maxChars": 18
+                }
+              }
+            ],
+            "media": [
+              {
+                "key": "images",
+                "write": "props.images",
+                "visibleCount": 3,
+                "maxCount": 5,
+                "countKey": "imageCount",
+                "accepts": [
+                  "image",
+                  "video"
+                ],
+                "acceptedKindsSource": "mediaArrayField",
+                "itemShape": "string | {src,kind,type}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page074",
+          "label": "封底结语 · Closing",
+          "roles": [
+            "result",
+            "closing"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "ghost",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "statement",
+                "role": "title",
+                "type": "string",
+                "maxChars": 20
+              },
+              {
+                "key": "statementEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "sub",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "signature.org",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 31
+              },
+              {
+                "key": "signature.date",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "signature.note",
+                "role": "body",
+                "type": "string",
+                "maxChars": 45
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [],
+            "media": []
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page071",
+          "label": "维恩交集 · Venn",
+          "roles": [],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 72
+              },
+              {
+                "key": "centerLabel",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "centerSub",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "centerKicker",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "insightText",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 42
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "sets",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "setCount",
+                "itemShape": {
+                  "label": "string",
+                  "sub": "string"
+                },
+                "itemFields": {
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "sub": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              },
+              {
+                "key": "pairs",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": null,
+                "itemShape": {
+                  "label": "string"
+                },
+                "itemFields": {
+                  "label": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    },
+    {
+      "slide": 10,
+      "selectedVariant": "v1",
+      "variants": [
+        {
+          "id": "v1",
+          "kind": "template",
+          "layout": "theme02_page007",
+          "label": "报告目录 · Agenda",
+          "roles": [
+            "breakdown",
+            "closing"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "title",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "titleEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "lead",
+                "role": "body",
+                "type": "string",
+                "maxChars": 66
+              },
+              {
+                "key": "leadKicker",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "chapterUnit",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "items",
+                "role": "list-item",
+                "visibleCount": 6,
+                "maxCount": 6,
+                "countKey": "itemCount",
+                "itemShape": {
+                  "title": "string",
+                  "sub": "string"
+                },
+                "itemFields": {
+                  "title": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "sub": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 36
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v2",
+          "kind": "template",
+          "layout": "theme02_page055",
+          "label": "结论主张 · Manifesto",
+          "roles": [
+            "statement",
+            "observation",
+            "result"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 24
+              },
+              {
+                "key": "footnote",
+                "role": "body",
+                "type": "string",
+                "maxChars": 37
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [
+              {
+                "key": "claims",
+                "role": "misc",
+                "visibleCount": 3,
+                "maxCount": 3,
+                "countKey": "claimCount",
+                "itemShape": {
+                  "key": "string",
+                  "lead": "string",
+                  "em": "string",
+                  "tail": "string"
+                },
+                "itemFields": {
+                  "key": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "lead": {
+                    "role": "body",
+                    "type": "string",
+                    "maxChars": 37
+                  },
+                  "em": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  },
+                  "tail": {
+                    "role": "eyebrow",
+                    "type": "string",
+                    "maxChars": 18
+                  }
+                }
+              }
+            ],
+            "media": []
+          }
+        },
+        {
+          "id": "v3",
+          "kind": "template",
+          "layout": "theme02_page074",
+          "label": "封底结语 · Closing",
+          "roles": [
+            "result",
+            "closing"
+          ],
+          "fillPlan": {
+            "text": [
+              {
+                "key": "kicker",
+                "role": "title",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "ghost",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "statement",
+                "role": "title",
+                "type": "string",
+                "maxChars": 20
+              },
+              {
+                "key": "statementEm",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "sub",
+                "role": "body",
+                "type": "string",
+                "maxChars": 80
+              },
+              {
+                "key": "signature.org",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 31
+              },
+              {
+                "key": "signature.date",
+                "role": "eyebrow",
+                "type": "string",
+                "maxChars": 18
+              },
+              {
+                "key": "signature.note",
+                "role": "body",
+                "type": "string",
+                "maxChars": 45
+              },
+              {
+                "key": "index",
+                "role": "metric",
+                "type": "string",
+                "maxChars": 9
+              }
+            ],
+            "arrays": [],
+            "media": []
+          }
+        },
+        {
+          "id": "v4",
+          "kind": "bespoke",
+          "adjustable": false,
+          "designTask": {
+            "status": "generated",
+            "instruction": "保留 scaffold 生成的 composition 结构与 projection bindings；业务值只修改 slide.content.presentation，不写回 composition。"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261117101055751-6f7daa8d",
+  "goalPath": "C:\\Users\\DELL\\Desktop\\granthika\\docs\\presentation_selected\\goal.json",
+  "startedAt": "2026-11-17T11:09:31.356Z",
+  "updatedAt": "2026-11-17T11:09:33.159Z",
+  "totalDurationMs": 1803,
+  "totalStageCount": 1,
+  "failureCount": 0,
+  "retryCount": 0,
+  "stages": {
+    "render": {
+      "count": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "retryCount": 0,
+      "durationMs": 1803,
+      "lastStatus": "passed",
+      "lastFailureCategory": null,
+      "lastFailureReason": null,
+      "metrics": {
+        "logicalPageCount": 10,
+        "renderedSlideCount": 10
+      }
+    }
+  },
+  "failures": []
+}

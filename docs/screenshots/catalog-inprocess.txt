@@ -1,0 +1,24 @@
+SOUL
+3.0
+Cataloguing
+Import/Export
+User Services
+Reports
+Title(s) In-Process
+Book
+Theses
+Data Operation
+Title contains
+Title contains
+Accession No
+Accession No
+From
+From
+To
+To
+Search
+Reset
+Rec ID	Title	Author	Accession No(s)	Copies	Acquired	Status
+Enter a title or accession number and search.
+
+Click a title to load it in the bibliographic editor.

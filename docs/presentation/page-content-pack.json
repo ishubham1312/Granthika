@@ -1,0 +1,513 @@
+{
+  "pages": [
+    {
+      "id": "page-1",
+      "presentation": {
+        "pageIntent": "cover",
+        "coreMessage": "Granthika: High-Performance, Zero-Migration Workstation Client for INFLIBNET SOUL 3.0 Databases",
+        "title": {
+          "full": "Granthika: SOUL 3.0-Compatible Library Management System",
+          "short": "Granthika Overview"
+        },
+        "summary": {
+          "full": "Modern React and FastAPI desktop client delivering full SOUL 3.0 workflow parity, zero database migration, and robust security upgrades.",
+          "short": "Modern Drop-in SOUL 3.0 Client"
+        },
+        "items": []
+      }
+    },
+    {
+      "id": "page-2",
+      "presentation": {
+        "pageIntent": "body",
+        "coreMessage": "Granthika decouples modern web presentation from SQL Server using a secure loopback FastAPI service.",
+        "title": {
+          "full": "App Overview & Multi-Tier Architecture",
+          "short": "App Architecture"
+        },
+        "summary": {
+          "full": "Granthika replaces legacy WPF desktop code with a high-performance React SPA inside Electron, communicating strictly via a local FastAPI REST API.",
+          "short": "Decoupled 3-Tier Architecture"
+        },
+        "items": [
+          {
+            "id": "arch-shell",
+            "label": "Desktop Shell",
+            "detail": {
+              "full": "Electron 33 manages window lifecycle, context isolation, and background backend supervision",
+              "short": "Electron 33"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "arch-ui",
+            "label": "Frontend UI",
+            "detail": {
+              "full": "React 18, Material UI 5, and Vite 5 providing fluid tab switching and responsive controls",
+              "short": "React 18 + MUI 5"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "arch-api",
+            "label": "Local API Layer",
+            "detail": {
+              "full": "FastAPI backend bound to loopback (127.0.0.1:8756) exposing 163 REST endpoints across 117 paths",
+              "short": "FastAPI Loopback"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "arch-db",
+            "label": "Data Access Pool",
+            "detail": {
+              "full": "pyodbc 5 connection pool strictly bounded at 8 connections with automatic rollback on release",
+              "short": "pyodbc 5 Pool"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-3",
+      "presentation": {
+        "pageIntent": "body",
+        "coreMessage": "Full module parity across Catalogue, Circulation, Acquisition, Serials Control, Administration, and OPAC.",
+        "title": {
+          "full": "Core Functionality & Library Staff Workflows",
+          "short": "Core Functionality"
+        },
+        "summary": {
+          "full": "Staff retain their exact cataloging conventions, MARC 21 layouts, and circulation rules while benefiting from instant keyboard search and responsive grids.",
+          "short": "100% Workflow Parity"
+        },
+        "items": [
+          {
+            "id": "mod-cat",
+            "label": "Catalogue & MARC",
+            "detail": {
+              "full": "Full MARC 21 book editor, leader templates, accession registers, and date-range filters",
+              "short": "MARC 21 Editor"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "mod-circ",
+            "label": "Circulation Desk",
+            "detail": {
+              "full": "Real-time issue, return, renew, borrower desk, privilege verification, and status validation",
+              "short": "Issue & Return"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "mod-acq",
+            "label": "Acquisitions & Serials",
+            "detail": {
+              "full": "Purchase orders, budget approvals, serial title check-in, binding, and subscription tracking",
+              "short": "Orders & Serials"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "mod-opac",
+            "label": "Modern OPAC & Admin",
+            "detail": {
+              "full": "Patron OPAC with availability badges, alongside admin controls for 104 users and 23 privilege groups",
+              "short": "OPAC & Admin"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-4",
+      "presentation": {
+        "pageIntent": "body",
+        "coreMessage": "Legacy SOUL 3.0 suffers from Windows-only lock-in, client registry credential leaks, and direct SQL coupling.",
+        "title": {
+          "full": "Legacy Analysis: Structural Limitations of SOUL 3.0",
+          "short": "SOUL 3.0 Limitations"
+        },
+        "summary": {
+          "full": "SOUL 3.0 binds libraries to outdated .NET/WPF code, distributes plaintext database passwords to every PC registry, and lacks API integration capabilities.",
+          "short": "Legacy Bottlenecks"
+        },
+        "items": [
+          {
+            "id": "leg-lock",
+            "label": "Platform Lock-in",
+            "detail": {
+              "full": "Rigid Windows WPF desktop runtime required per workstation with zero web or mobile accessibility",
+              "short": "Desktop Only"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "leg-reg",
+            "label": "Plaintext Registry Credentials",
+            "detail": {
+              "full": "Server IP, database name, and full sa password stored unencrypted in HKCU Windows registry",
+              "short": "Registry sa Leak"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "leg-sql",
+            "label": "Direct Workstation SQL",
+            "detail": {
+              "full": "Every staff client opens raw database connections, bypassing centralized authentication and auditing",
+              "short": "Direct SQL"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "leg-api",
+            "label": "No Application API",
+            "detail": {
+              "full": "Total lack of REST/JSON services, forcing external portals to execute direct SQL queries",
+              "short": "Zero APIs"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-5",
+      "presentation": {
+        "pageIntent": "body",
+        "coreMessage": "Severe cryptographic and security flaws in SOUL 3.0 compromise credentials and allow SQL injection.",
+        "title": {
+          "full": "Technical Flaws & Security Analysis in Soul 3.0",
+          "short": "Security Analysis"
+        },
+        "summary": {
+          "full": "SOUL 3.0 uses reversible AES encryption with hardcoded keys, unsalted MD5 admin digests, and raw string concatenation in login queries.",
+          "short": "Cryptographic Vulnerabilities"
+        },
+        "items": [
+          {
+            "id": "sec-sqli",
+            "label": "Login SQL Injection",
+            "detail": {
+              "full": "Legacy login concatenates username directly into SQL queries; fixed in Granthika via parameterized SQL",
+              "short": "SQL Injection"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "sec-aes",
+            "label": "Reversible Password Storage",
+            "detail": {
+              "full": "UserDetail.U_Pass uses reversible AES-256-CBC with static IV and hardcoded shared key in client assembly",
+              "short": "Reversible AES"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "sec-pbkdf",
+            "label": "Trivial PBKDF2 Iterations",
+            "detail": {
+              "full": "Key derivation uses SHA-1 with only 2 iterations; offers zero resistance against offline cracking",
+              "short": "2 PBKDF2 Rounds"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "sec-md5",
+            "label": "Unsalted MD5 Admin Store",
+            "detail": {
+              "full": "AdminUsers.Password stores unsalted 32-character MD5 hashes vulnerable to immediate rainbow table lookup",
+              "short": "Unsalted MD5"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-6",
+      "presentation": {
+        "pageIntent": "body",
+        "coreMessage": "Granthika runs directly on the live SOUL database with zero schema mutations, zero ETL, and zero data loss.",
+        "title": {
+          "full": "Seamless Database & Data Integration",
+          "short": "Database Integration"
+        },
+        "summary": {
+          "full": "The application reads the untouched SOUL30New1 SQL Server database in place, auto-discovering registry configs while executing zero DDL statements.",
+          "short": "Zero-Migration Architecture"
+        },
+        "items": [
+          {
+            "id": "db-zero-ddl",
+            "label": "Zero DDL Operations",
+            "detail": {
+              "full": "Zero CREATE, ALTER, DROP, or TRUNCATE statements; existing database integrity is 100% preserved",
+              "short": "0 Schema Changes"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "db-scale",
+            "label": "Scale Handled In-Place",
+            "detail": {
+              "full": "Directly serves 137 tables, 1,350 columns, 429,972 bibliographic titles, and 603,634 copy records",
+              "short": "137 Tables"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "db-auth-dual",
+            "label": "Backward-Compatible Auth",
+            "detail": {
+              "full": "Exact AES decryption reproduction validates existing 104 users; additive Argon2id dual-write upgrades security",
+              "short": "Dual-Path Auth"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "db-conn",
+            "label": "Safe Connection Pool",
+            "detail": {
+              "full": "Bounded 8-connection pool with explicit transaction commits and automatic rollback on release",
+              "short": "Bounded Pool"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-7",
+      "presentation": {
+        "pageIntent": "body",
+        "coreMessage": "Zero-disruption drop-in replacement enables parallel coexistence and instant, risk-free rollback.",
+        "title": {
+          "full": "Drop-In Replacement Strategy & Rollout",
+          "short": "Drop-In Strategy"
+        },
+        "summary": {
+          "full": "Positioned as an upgraded client rather than a database replacement; staff switch with zero retraining and can revert to SOUL 3.0 at any second.",
+          "short": "Zero-Risk Transition"
+        },
+        "items": [
+          {
+            "id": "strat-coexist",
+            "label": "Seamless Coexistence",
+            "detail": {
+              "full": "Granthika and legacy SOUL 3.0 operate simultaneously on the same database without data conflicts",
+              "short": "Simultaneous Run"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "strat-habits",
+            "label": "Preserved User Habits",
+            "detail": {
+              "full": "Identical menu taxonomy, MARC tag sequences, keyboard shortcuts, and accession workflows",
+              "short": "Zero Retraining"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "strat-rollback",
+            "label": "Instant Rollback Path",
+            "detail": {
+              "full": "Close Granthika and reopen legacy SOUL 3.0 immediately; data remains synchronized and undamaged",
+              "short": "Instant Rollback"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "strat-bundle",
+            "label": "Turnkey Installer",
+            "detail": {
+              "full": "Packaged private Python runtime and signed installer eliminate workstation setup overhead",
+              "short": "Bundled Runtime"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-8",
+      "presentation": {
+        "pageIntent": "body",
+        "coreMessage": "Granthika delivers massive speed, security, and UX improvements while avoiding expensive ILS migrations.",
+        "title": {
+          "full": "Competitive Advantages Over Legacy & ILS Migrations",
+          "short": "Competitive Edge"
+        },
+        "summary": {
+          "full": "Decisive advantages against legacy SOUL 3.0 and full-system migrations like Koha or Evergreen that require multi-month downtime and risky ETL.",
+          "short": "Decisive Superiority"
+        },
+        "items": [
+          {
+            "id": "comp-api",
+            "label": "163 Documented REST APIs",
+            "detail": {
+              "full": "Enables mobile apps, web OPACs, and ERP integrations impossible with legacy SOUL",
+              "short": "163 REST APIs"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "comp-risk",
+            "label": "Zero Migration Risk",
+            "detail": {
+              "full": "Avoids Koha/Evergreen ETL migration failures, downtime, lost history, and re-cataloging costs",
+              "short": "Zero ETL Risk"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "comp-sec",
+            "label": "Hardened Architecture",
+            "detail": {
+              "full": "Parameterized SQL, signed HMAC bearer tokens, and loopback-isolated backend process",
+              "short": "Hardened Security"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "comp-ux",
+            "label": "Modern Staff Experience",
+            "detail": {
+              "full": "React 18 SPA, parallel module tabs, instant search filtering, and clean typography",
+              "short": "Fluid React UI"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-9",
+      "presentation": {
+        "pageIntent": "body",
+        "coreMessage": "A pragmatic 4-horizon modernization roadmap from pilot stabilization to cloud-native library services.",
+        "title": {
+          "full": "Future Scalability & System Roadmap",
+          "short": "Future Roadmap"
+        },
+        "summary": {
+          "full": "Clear engineering milestones transitioning from desktop hardening to cloud-accessible OPACs, RFID automation, and enterprise SSO.",
+          "short": "4-Horizon Roadmap"
+        },
+        "items": [
+          {
+            "id": "road-h1",
+            "label": "Horizon 1: Stabilization",
+            "detail": {
+              "full": "0–30 Days: UI defect fixes (DEF-01 to DEF-05), runtime bundling, production secret enforcement",
+              "short": "0-30 Days"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "road-h2",
+            "label": "Horizon 2: Security & Auth",
+            "detail": {
+              "full": "30–90 Days: Argon2id dual-write migration, admin MFA, login lockout, and full audit logging",
+              "short": "30-90 Days"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "road-h3",
+            "label": "Horizon 3: Advanced Workflows",
+            "detail": {
+              "full": "3–6 Months: RFID/barcode self-checkout, EDI acquisitions, and WCAG 2.1 AA accessibility",
+              "short": "3-6 Months"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "road-h4",
+            "label": "Horizon 4: Cloud & SSO",
+            "detail": {
+              "full": "6–12 Months: Web staff portal, public mobile OPAC, SAML/OIDC SSO, and analytics pipeline",
+              "short": "6-12 Months"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-10",
+      "presentation": {
+        "pageIntent": "closing",
+        "coreMessage": "Granthika: Preserving Library Heritage, Powering Modern Operations.",
+        "title": {
+          "full": "Granthika: The Future of SOUL 3.0 Libraries",
+          "short": "Granthika Summary"
+        },
+        "summary": {
+          "full": "Same data, same workflows, modern client, zero-risk adoption, and a clear security modernization roadmap.",
+          "short": "Modern Library Client"
+        },
+        "items": [
+          {
+            "id": "sum-status",
+            "label": "Status",
+            "detail": {
+              "full": "Tested against 603K+ live copies and 190K+ members with 64 of 71 audit checks passed",
+              "short": "Audit Verified"
+            },
+            "required": false,
+            "priority": "high"
+          },
+          {
+            "id": "sum-next",
+            "label": "Next Milestone",
+            "detail": {
+              "full": "Controlled staff pilot across Circulation and Cataloging after minor defect fixes",
+              "short": "Staff Pilot"
+            },
+            "required": false,
+            "priority": "high"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+SOUL
+3.0
+Cataloguing
+Import/Export
+User Services
+Reports
+Title(s) In-Process
+Book
+Theses
+Data Operation
+New Title
+Catalogue -> Cataloguing Process -> Data Operation -> Book Bibliographic Details (Predefined)
+Open
+Main Entry
+Optional Entry
+Leader
+Book
+Modify
+Fixed Field (006/8)
+Books
+Modify
+Title Statement (245)
+Edition Statement (250)
+Title added entry
+Nonfiling characters
+Title $a
+Number of part $n
++
+−
+Remainder of Title $b
+Statement of responsibility $c
+Name of part $p
++
+−
+Edition $a
+Rem.of Edition Stt.$b
+Contributors
+Personal Name(100)
+Corporate Name(110)
+Meeting Name(111)
+Uniform Name(130)
+Personal name(100/700)
+Type of personal name entry element
+Type of added entry/Thesaurus
+Added Entry
+Personal name $a
+Dates associated with a name $d
+Relator term $e
++
+−
+Fuller form of name $q
++
+−
+Publisher Information (260)
+Name $b
++
+−
+Place $a
++
+−
+Date $c
++
+−
+Country
+Select country
+Language
+Select language
+Class No. $a
++
+−
+ISBN (020) $a
++
+−
+Physical Description (300)
+Pagination $a
++
+−
+Illustration $b
+Dimension $c
++
+−
+Acc. Material $e
++
+−
+Location (852)
+Range
++
+−
+Copy No $t
+1
+Shelving scheme
+No information provided
+Shelving order
+No information provided
+−
+Accession No $p
+Collect. Type $b
+Coded Location $f
+Department
+Supplier
+Material
+Textual Documents
+Class No. $k
+Location $a
+Budget
+Invoice No.
+Status
+Available
+Book No. $m
+Shelving Location $c
+Currency
+India Rupees
+Invoice Dt.
+Issue Restricted
+Price
+Date of Acq
+ 
+Multi Series
+Attachment
++
+−
+Record ID:
+454164
+Last Acc. No.
+1153313
+New
+Edit
+Save
+First
+Previous
+Next
+Last

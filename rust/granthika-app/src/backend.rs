@@ -1,0 +1,72 @@
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::time::Duration;
+
+use granthika_server::{api_router, AppState, Settings};
+
+pub const DEFAULT_PORT: u16 = 8756;
+
+fn health_ok(port: u16) -> bool {
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(400)) else {
+        return false;
+    };
+    stream.set_read_timeout(Some(Duration::from_millis(900))).ok();
+    stream.set_write_timeout(Some(Duration::from_millis(900))).ok();
+    if stream
+        .write_all(b"GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
+        .is_err()
+    {
+        return false;
+    }
+    let mut buffer = [0u8; 96];
+    match stream.read(&mut buffer) {
+        Ok(read) if read > 0 => {
+            let reply = String::from_utf8_lossy(&buffer[..read]);
+            reply.starts_with("HTTP/1.0 200") || reply.starts_with("HTTP/1.1 200")
+        }
+        _ => false,
+    }
+}
+
+/// Starts the embedded Granthika API on the same port the Electron build used.
+/// An already running local server is reused; if the port is taken by something
+/// else, an ephemeral loopback port is chosen instead.
+pub fn start() -> u16 {
+    if health_ok(DEFAULT_PORT) {
+        return DEFAULT_PORT;
+    }
+    let listener = TcpListener::bind(("127.0.0.1", DEFAULT_PORT))
+        .or_else(|_| TcpListener::bind(("127.0.0.1", 0)))
+        .expect("unable to bind the local Granthika API port");
+    listener.set_nonblocking(true).ok();
+    let port = listener
+        .local_addr()
+        .map(|address| address.port())
+        .unwrap_or(DEFAULT_PORT);
+    let settings = Settings::load();
+    tracing::info!(
+        server = %settings.server,
+        port = settings.port,
+        database = %settings.database,
+        "Embedded Granthika API starting"
+    );
+    let app = api_router(AppState::new(settings));
+    std::thread::Builder::new()
+        .name("granthika-api".to_string())
+        .spawn(move || {
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()
+                .expect("unable to start the Granthika async runtime");
+            runtime.block_on(async move {
+                let listener = tokio::net::TcpListener::from_std(listener)
+                    .expect("unable to adopt the Granthika API listener");
+                if let Err(error) = axum::serve(listener, app).await {
+                    tracing::error!(%error, "Granthika API stopped");
+                }
+            });
+        })
+        .expect("unable to start the Granthika API thread");
+    port
+}

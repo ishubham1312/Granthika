@@ -1,0 +1,29 @@
+SOUL
+3.0
+OPAC
+Simple Search
+Boolean Search
+Advanced Boolean Search
+Member OPAC
+
+Online Public Access Catalogue
+
+Session: SuperUser
+
+Search By
+Anywhere
+Search By
+Material Type
+​
+Material Type
+​
+Match
+Contains
+Match
+Results
+30
+Results
+Show Result
+Reset
+
+Enter a term and press Show Result.

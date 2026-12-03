@@ -1,0 +1,40 @@
+# Environment and local credentials
+.env
+.env.*
+!.env.example
+*.token
+*.pem
+*.p12
+*.pfx
+*.key
+/backend/.token
+/electron_keys.txt
+/users_credentials.xlsx
+*.xlsx
+
+# Build artifacts and dependencies
+/output/
+/rust/target/
+/frontend/node_modules/
+/frontend/release/
+*.exe
+*.msi
+*.msix
+
+# Logs, caches, and local tooling
+*.log
+*.err
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.opencode/
+.freebuff/
+.cloud-attachments/
+
+# Local-only files and sensitive audit material
+/5000
+/to
+/test_e.js
+/UI and features/SOUL30_Password_Security_Note.txt
+/UI and features/SOUL30_Security_Audit_REDACTED.xlsx

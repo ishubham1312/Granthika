@@ -1,0 +1,29 @@
+use granthika_server::{api_router, AppState, Settings};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "granthika_server=info,tower_http=warn".into()),
+        )
+        .init();
+
+    let settings = Settings::load();
+    tracing::info!(
+        server = %settings.server,
+        port = settings.port,
+        database = %settings.database,
+        "Granthika database configuration"
+    );
+    let state = AppState::new(settings);
+    let app = api_router(state);
+    let port: u16 = std::env::var("SOUL_BACKEND_PORT")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(8756);
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
+    tracing::info!("Granthika API listening on http://127.0.0.1:{port}");
+    axum::serve(listener, app).await?;
+    Ok(())
+}

@@ -1,0 +1,228 @@
+SOUL
+3.0
+User Settings
+System Settings
+Acquisition Master
+Catalogue Master
+Circulation Master
+Serials Master
+General Master
+Check for Updates
+Create User
+Create Group
+Change Password
+OPAC - Configuration
+Administration
+Add User
+Refresh
+
+104 user(s)
+
+User Name	Group	Library ID	Email	Phone	Mobile	City	
+19180	DOS	00000	—	—	—	—	
+
+abhishek	circulation2	00000	—	—	—	—	
+
+abhishekk	Acquisition Admin	00000	—	—	—	Varanasi	
+
+aihcarc	opac	DLDEP1214	—	—	—	Varanasi	
+
+aislib	department	DLAGR1202	ias@bhu.ac.in	—	—	Varanasi	
+
+ajayk	opac	00000	—	—	—	Varanasi	
+
+alok4	Serial1	00000	—	—	—	Varanasi	
+
+anath	technical	99999	—	—	9695504323	—	
+
+anilagrawal	Acquisition Admin	00000	—	—	—	Varanasi	
+
+BAKLIB	department	DLBHA1701	—	—	—	Varanasi	
+
+bhojpuri	department	DLBHO1201	—	—	—	Varanasi	
+
+bkb	department	DLBHA1226	kala@gmail.com	—	—	Varanasi	
+
+botany	opac	DLDEP1207	—	—	—	Varansi	
+
+brajesh	opac	99999	—	—	—	Varanasi	
+
+chemistry	opac	DLDEP1206	—	—	—	Varanasi	
+
+circulation	circulation1	00000	—	—	—	—	
+
+compsc	department	DLCOM1201	—	—	—	Varanasi	
+
+csseip	department	DLCEN1201	skumar.bhu16@gmail.com	—	9307756809	Varanasi	
+
+cwsd	department	DL(CW1201	lib@gmail.com	—	—	Varanasi	
+
+deepak	opac	00000	—	—	9389927226	—	
+
+dharmendra	opac	00000	—	—	—	Varanasi	
+
+dilipkr	Acquisition staff	00000	—	—	—	Varanasi	
+
+dineshyadav	opac	99999	—	—	—	Varanasi	
+
+dksingh	SuperUser	99999	—	—	—	Varanasi	
+
+DLIS	department	DLDEP1212	—	—	—	Varanasi	
+
+DOS	DOS	00000	—	—	—	—	
+
+electronics	department	DLELE1208	lib@hmail.com	0542 6701284	—	Varanasi	
+
+gangaram	technical	99999	—	—	—	Varanasi	
+
+garima	opac	99999	—	—	—	Varanasi	
+
+geetanegi	opac	99999	—	—	9455472647	Varanasi	
+
+geography	department	DLDEP1205	—	—	—	Varanasi	
+
+geology	opac	DLDEP1203	—	—	—	Varanasi	
+
+Harilal	circulation3	00000	—	—	—	Varanasi	
+
+hariprakash	opac	00000	—	9307937965	—	Varanasi	
+
+hindi	department	DLDEP1213	hindi@gmail.com	0542-6701431	—	Varanasi	
+
+iesd	department	DLIES1201	lib@gmail.com	—	—	Varanasi	
+
+Intern_technical	technical	00000	—	—	—	—	
+
+jaijairam	opac	99999	—	—	—	Varanasi	
+
+jawaharlal	Serial1	00000	—	—	—	Varanasi	
+
+journalism	department	DLDEP1211	paramshanshraj@gmail.com	—	9839963430	Varanasi	
+
+jprakash	opac	00000	—	—	—	Varanasi	
+
+kksingh	technical	00000	—	—	—	Varanasi	
+
+ksnegi	technical	99999	—	—	—	Varanasi	
+
+kumudini	technical	99999	—	—	—	Varanasi	
+
+management	department	DLFAC1201	shashankfms@rediffmail.com	—	9450252047	Varansi	
+
+maneesh	Admin-short	00000	maneesh.bhu@gmail.com	—	9452563889	Varanasi	
+
+manjrekar	department	DLCOM1202	—	—	—	Varanasi	
+
+mathematics	department	DLDEP1204	math@bhu.ac.in	—	—	Varanasi	
+
+mayank	circulation3	00000	—	—	9793578575	Varanasi	
+
+meera8	circulation3	00000	—	—	—	Varanasi	
+
+metallurgical	opac	DLDEP1218	—	—	—	Varanasi	
+
+mining	opac	DLDEP1217	—	—	—	Varanasi	
+
+minz1	technical	99999	—	—	—	Varanasi	
+
+mshah	circulation3	99999	—	—	9453963997	Varanasi	
+
+musicology	department	DLMUS1201	lib@gmail.com	—	—	Varanasi	
+
+Nand123	opac	99999	—	—	—	Varanasi	
+
+neha	circulation1	99999	—	—	—	Varanasi	
+
+opac	opac	00000	—	—	—	—	
+
+opsingh	technical	00000	—	—	—	Varanasi	
+
+pawan1	circulation3	00000	—	—	9412873896	Saharanpur	
+
+pawan3	circulation3	00000	—	—	8127700303	Varanasi	
+
+philo	department	DLPHI1202	lib@bhu.ac.in	—	—	Varanasi	
+
+physicaleducation	department	DLDEP1701	—	0542-2307411	—	Varanasi	
+
+physics	department	DLDEP1201	—	—	—	Varanasi	
+
+pooja	opac	00000	—	—	9554526226	Varanasi	
+
+prabhatranjan	technicaladmin	99999	—	—	—	Varanasi	
+
+prashant	opac	99999	—	—	—	Varanasi	
+
+pravin	opac	00000	—	—	—	Varanasi	
+
+premkumari	opac	99999	clbhu@bhu.ac.in	—	—	Varanasi	
+
+premnegi	Serial1	00000	—	—	—	Varanasi	
+
+pritika	technical	99999	—	—	—	Varanasi	
+
+radhey	opac	00000	—	—	—	—	
+
+rajeshs	Administrator	00000	—	—	—	Varanasi	
+
+ramendra	opac	99999	—	—	—	Varanasi	
+
+ranjeet	opac	99999	—	—	—	Varanasi	
+
+ravimaurya	circulation3	99999	—	—	—	Varanasi	
+
+rohit	circulationadmin	99999	rohit.jangra@bhu.ac.in	—	8397909047	Varanasi	
+
+samrat	opac	00000	—	—	9580762354	Varanasi	
+
+sandeepayadav	opac	99999	—	—	—	Varanasi	
+
+sanjay3	circulation3	99999	—	—	—	Varanasi	
+
+sanjay4	opac	00000	—	—	—	Varanasi	
+
+santosh	opac	00000	—	—	—	Varanasi	
+
+santosh2	technical	99999	—	—	—	Varanasi	
+
+sbdubey	opac	99999	—	—	—	Varanasi	
+
+shivangi	Admin_Acqui_Technical	99999	—	—	—	—	
+
+shrutilal	Acquisition Admin	99999	—	—	—	Varanasi	
+
+shuchita	technicaladmin	99999	.	.	.	Varanasi	
+
+shyam9	opac	99999	—	—	—	Varanasi	
+
+sneha	Admin-short	99999	—	—	—	—	
+
+subrata	SuperUser	99999	—	—	—	Varanasi	
+
+sudhir5	technicaladmin	99999	—	—	—	Varanasi	
+
+sunitapandey	opac	99999	—	—	—	Varanasi	
+
+SuperUser	SuperUser	99999	909	9090	9090	A	
+
+superuser	SuperUser	99999	909	9090	9090	A	
+
+sushil	Admin-short	00000	—	—	—	Varanasi	
+
+swati	circulation3	00000	—	—	—	—	
+
+telugu	department	DLDEP1209	lib@gmail.com	—	—	Varanasi	
+
+trishnab	Serial1	99999	—	—	—	Varanasi	
+
+vandana	technical	99999	—	—	—	Varanasi	
+
+Varun	SuperUser	99999	—	—	—	—	
+
+VedicVigyanKendra	department	DLVED2301	—	—	—	Varanasi	
+
+vijay	Serial1	99999	—	—	—	Varanasi	
+
+vjain	Admin-short	00000	—	—	—	Varanasi	
+
+zoology	opac	DLDEP1202	—	—	9473628374	Varanasi	

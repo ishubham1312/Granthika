@@ -1,0 +1,63 @@
+{
+  "name": "soul3-clone",
+  "version": "3.0.4",
+  "private": true,
+  "description": "SOUL 3.0 (Software for University Library) compatible desktop client",
+  "author": "SOUL 3.0 Clone",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "start": "electron .",
+    "backend": "python -m uvicorn soul_backend.main:app --host 127.0.0.1 --port 8756",
+    "dist": "npm run build && electron-builder --win --x64"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/icons-material": "^5.16.14",
+    "@mui/material": "^5.16.14",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "vite": "^5.4.11",
+    "wait-on": "^8.0.2"
+  },
+  "build": {
+    "appId": "in.inflibnet.soul3.clone",
+    "productName": "SOUL 3.0",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**",
+          "!**/*.token",
+          "!**/uvicorn*.log",
+          "!**/uvicorn*.err"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "public/assets/application.ico"
+    }
+  }
+}
