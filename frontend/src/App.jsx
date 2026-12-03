@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Box, CircularProgress, Typography } from '@mui/material'
 import { api, getToken, setToken } from './api'
+import DatabaseSetup from './components/DatabaseSetup'
 import Login from './components/Login'
 import Shell from './components/Shell'
 import TitleBar from './components/TitleBar'
@@ -11,21 +12,35 @@ export default function App() {
   const [booting, setBooting] = useState(true)
   const [session, setSession] = useState(null)
   const [notice, setNotice] = useState('')
+  const [setupStatus, setSetupStatus] = useState(null)
+  const [showSetup, setShowSetup] = useState(false)
 
   const logoSrc = mode === 'dark' ? './assets/dark.png' : './assets/Light.png'
 
   useEffect(() => {
     let active = true
-    const token = getToken()
-    if (!token) {
-      setBooting(false)
-      return () => {
-        active = false
+    const boot = async () => {
+      try {
+        const status = await api.setupStatus()
+        if (!active) return
+        setSetupStatus(status)
+        if (!status?.configured) {
+          setToken('')
+          setShowSetup(true)
+          setBooting(false)
+          return
+        }
+      } catch (error) {
+        // If setupStatus is unavailable, continue with normal startup.
       }
-    }
-    api
-      .me()
-      .then((data) => {
+
+      const token = getToken()
+      if (!token) {
+        if (active) setBooting(false)
+        return
+      }
+      try {
+        const data = await api.me()
         if (active) setSession({ user: data.user, library: data.library })
         if (window.soul?.mainMode) {
           try {
@@ -34,13 +49,13 @@ export default function App() {
             // browser preview has no Electron bridge
           }
         }
-      })
-      .catch(() => {
+      } catch (error) {
         setToken('')
-      })
-      .finally(() => {
+      } finally {
         if (active) setBooting(false)
-      })
+      }
+    }
+    boot()
     return () => {
       active = false
     }
@@ -86,14 +101,63 @@ export default function App() {
     setSession((current) => (current ? { ...current, library } : current))
   }, [])
 
-  const isLogin = !session
+  const handleSetupConnected = useCallback(async () => {
+    try {
+      const nextStatus = await api.setupStatus()
+      setSetupStatus(nextStatus)
+    } catch (error) {
+      setSetupStatus((prev) => (prev ? { ...prev, configured: true } : { configured: true }))
+    }
+    setNotice('')
+    setShowSetup(false)
+  }, [])
+
+  const openSetup = useCallback(async () => {
+    try {
+      const nextStatus = await api.setupStatus()
+      setSetupStatus(nextStatus)
+    } catch (error) {
+      // keep existing status
+    }
+    setShowSetup(true)
+  }, [])
+
+  const isElectron = typeof window !== 'undefined' && Boolean(window.soul?.isElectron)
 
   return (
     <div className="app-window-root">
-      {!session ? <TitleBar isLogin title="Granthika" /> : null}
       <div className="app-window-body">
         {booting ? (
           <Box className="boot-screen">
+            <div className="boot-topbar app-titlebar">
+              <div className="titlebar-drag" />
+              {isElectron ? (
+                <div className="titlebar-controls">
+                  <button
+                    type="button"
+                    className="titlebar-btn titlebar-minimize-btn"
+                    onClick={() => window.soul?.minimize?.()}
+                    title="Minimize"
+                    aria-label="Minimize"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 10 10">
+                      <path d="M1 5h8" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="titlebar-btn titlebar-close-btn"
+                    onClick={() => (window.soul?.close ? window.soul.close() : window.close())}
+                    title="Close"
+                    aria-label="Close"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 10 10">
+                      <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              ) : null}
+            </div>
             <Box className="boot-mark">
               <img src={logoSrc} alt="" />
             </Box>
@@ -106,14 +170,27 @@ export default function App() {
             <CircularProgress size={26} />
           </Box>
         ) : !session ? (
-          <>
-            {notice ? (
-              <Box className="session-notice" role="status">
-                {notice}
-              </Box>
-            ) : null}
-            <Login onLogin={handleLogin} />
-          </>
+          showSetup ? (
+            <DatabaseSetup
+              initialStatus={setupStatus}
+              canCancel={Boolean(setupStatus?.configured)}
+              onConnected={handleSetupConnected}
+              onCancel={() => setShowSetup(false)}
+            />
+          ) : (
+            <>
+              {notice ? (
+                <Box className="session-notice" role="status">
+                  {notice}
+                </Box>
+              ) : null}
+              <Login
+                onLogin={handleLogin}
+                onOpenSetup={openSetup}
+                dbName={setupStatus?.config?.database || ''}
+              />
+            </>
+          )
         ) : (
           <Shell
             user={session.user}

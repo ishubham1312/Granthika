@@ -8,6 +8,7 @@ pub mod common;
 pub mod dashboard;
 pub mod members;
 pub mod serials;
+pub mod setup;
 
 use axum::Router;
 
@@ -24,4 +25,5 @@ pub fn router() -> Router<AppState> {
         .merge(acquisition::router())
         .merge(serials::router())
         .merge(admin::router())
+        .merge(setup::router())
 }

@@ -1,5 +1,7 @@
 use std::borrow::Cow;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, RwLock};
+use std::time::Duration;
 
 use base64::Engine;
 use chrono::{NaiveDate, TimeDelta};
@@ -7,13 +9,13 @@ use futures_util::TryStreamExt;
 use serde_json::{Map, Number, Value};
 use tiberius::time::{Date, DateTime, DateTime2, DateTimeOffset, SmallDateTime, Time};
 use tiberius::{
-    AuthMethod, Client, ColumnData, Config, EncryptionLevel, Query, QueryItem, Row,
+    AuthMethod, Client, ColumnData, Config, EncryptionLevel, Query, QueryItem, Row, SqlBrowser,
 };
 use tokio::net::TcpStream;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio_util::compat::TokioAsyncWriteCompatExt;
 
-use crate::config::Settings;
+use crate::config::{EncryptMode, Settings};
 use crate::error::{ApiError, ApiResult};
 
 /// A database parameter. Values are bound as TDS parameters, never interpolated
@@ -66,9 +68,41 @@ pub fn int_param(value: Option<&Value>) -> SqlParam {
     }
 }
 
+fn build_tiberius_config(settings: &Settings) -> Config {
+    let mut config = Config::new();
+    config.host(&settings.server);
+    if let Some(port) = settings.explicit_port {
+        config.port(port);
+    } else if let Some(instance) = &settings.instance {
+        if !instance.trim().is_empty() {
+            config.instance_name(instance);
+        } else {
+            config.port(settings.port);
+        }
+    } else {
+        config.port(settings.port);
+    }
+    config.database(&settings.database);
+    config.authentication(AuthMethod::sql_server(
+        &settings.username,
+        &settings.password,
+    ));
+    config.application_name("Granthika");
+    if settings.trust_cert {
+        config.trust_cert();
+    }
+    config.encryption(match settings.encrypt {
+        EncryptMode::Off => EncryptionLevel::NotSupported,
+        EncryptMode::Optional => EncryptionLevel::On,
+        EncryptMode::Required => EncryptionLevel::Required,
+    });
+    config
+}
+
 struct Inner {
-    config: Config,
+    config: RwLock<Config>,
     idle: std::sync::Mutex<Vec<Client<tokio_util::compat::Compat<TcpStream>>>>,
+    epoch: AtomicU64,
     size: usize,
     permits: Arc<Semaphore>,
 }
@@ -81,24 +115,7 @@ pub struct Db {
 
 impl Db {
     pub fn new(settings: &Settings) -> Self {
-        let mut config = Config::new();
-        config.host(&settings.server);
-        config.port(settings.port);
-        config.database(&settings.database);
-        config.authentication(AuthMethod::sql_server(
-            &settings.username,
-            &settings.password,
-        ));
-        config.application_name("Granthika");
-        // SQL Server performs a TLS handshake during login even when the
-        // session itself is not encrypted. The installed SOUL server uses a
-        // self-signed certificate, exactly like the ODBC connection string's
-        // TrustServerCertificate=yes.
-        config.trust_cert();
-        config.encryption(EncryptionLevel::NotSupported);
-        if let Some(instance) = &settings.instance {
-            config.instance_name(instance);
-        }
+        let config = build_tiberius_config(settings);
         let size = std::env::var("GRANTHIKA_DB_POOL_SIZE")
             .ok()
             .and_then(|v| v.parse::<usize>().ok())
@@ -106,16 +123,36 @@ impl Db {
             .max(1);
         Self {
             inner: Arc::new(Inner {
-                config,
+                config: RwLock::new(config),
                 idle: std::sync::Mutex::new(Vec::new()),
+                epoch: AtomicU64::new(1),
                 size,
                 permits: Arc::new(Semaphore::new(size)),
             }),
         }
     }
 
-    pub fn settings(&self) -> &Config {
-        &self.inner.config
+    pub fn new_ephemeral(settings: &Settings) -> Self {
+        Self {
+            inner: Arc::new(Inner {
+                config: RwLock::new(build_tiberius_config(settings)),
+                idle: std::sync::Mutex::new(Vec::new()),
+                epoch: AtomicU64::new(1),
+                size: 1,
+                permits: Arc::new(Semaphore::new(1)),
+            }),
+        }
+    }
+
+    pub fn reconfigure(&self, settings: &Settings) {
+        let next = build_tiberius_config(settings);
+        *self.inner.config.write().unwrap() = next;
+        self.inner.epoch.fetch_add(1, Ordering::SeqCst);
+        self.inner.idle.lock().unwrap().clear();
+    }
+
+    pub fn config_snapshot(&self) -> Config {
+        self.inner.config.read().unwrap().clone()
     }
 
     pub async fn conn(&self) -> ApiResult<Conn> {
@@ -126,30 +163,42 @@ impl Db {
             .acquire_owned()
             .await
             .map_err(|_| ApiError::internal("Database pool is closed."))?;
+        let epoch = self.inner.epoch.load(Ordering::SeqCst);
         if let Some(client) = self.inner.idle.lock().unwrap().pop() {
             return Ok(Conn {
                 db: self.clone(),
                 client: Some(client),
                 permit,
+                epoch,
                 in_tx: false,
             });
         }
         let client = self.connect_client().await?;
+        let epoch = self.inner.epoch.load(Ordering::SeqCst);
         Ok(Conn {
             db: self.clone(),
             client: Some(client),
             permit,
+            epoch,
             in_tx: false,
         })
     }
 
     async fn connect_client(&self) -> ApiResult<Client<tokio_util::compat::Compat<TcpStream>>> {
-        let tcp = TcpStream::connect(self.inner.config.get_addr())
+        let config = self.config_snapshot();
+        let tcp = tokio::time::timeout(Duration::from_secs(6), TcpStream::connect_named(&config))
             .await
+            .map_err(|_| {
+                ApiError::internal(format!(
+                    "Timed out reaching SQL Server at {}.",
+                    config.get_addr()
+                ))
+            })?
             .map_err(|error| ApiError::internal(format!("Cannot reach SQL Server: {error}")))?;
         tcp.set_nodelay(true).ok();
-        Client::connect(self.inner.config.clone(), tcp.compat_write())
+        tokio::time::timeout(Duration::from_secs(6), Client::connect(config, tcp.compat_write()))
             .await
+            .map_err(|_| ApiError::internal("Timed out authenticating with SQL Server."))?
             .map_err(|error| ApiError::internal(format!("SQL Server login failed: {error}")))
     }
 
@@ -186,6 +235,7 @@ pub struct Conn {
     db: Db,
     client: Option<Client<tokio_util::compat::Compat<TcpStream>>>,
     permit: OwnedSemaphorePermit,
+    epoch: u64,
     /// Matches pyodbc's `autocommit=False` session: the first write opens an
     /// implicit transaction that only a successful `commit` persists. A
     /// connection dropped with an open transaction is closed (rolled back)
@@ -398,9 +448,9 @@ fn normalize_placeholders(sql: &str) -> Cow<'_, str> {
 
 impl Drop for Conn {
     fn drop(&mut self) {
-        if self.in_tx {
+        if self.in_tx || self.epoch != self.db.inner.epoch.load(Ordering::SeqCst) {
             // Closing the TCP connection makes SQL Server roll back the open
-            // transaction, exactly like pyodbc closing a rolled-back handle.
+            // transaction, or discards stale connections after reconfigure.
             self.client.take();
             return;
         }

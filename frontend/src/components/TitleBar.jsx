@@ -1,10 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Tooltip } from '@mui/material'
-import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
-import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined'
-import ClearAllOutlinedIcon from '@mui/icons-material/ClearAllOutlined'
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined'
 import { useColorMode } from '../colorMode'
 
@@ -18,10 +13,9 @@ export default function TitleBar({
   onSelectTab,
   onCloseTab,
   onReorderTabs,
-  onClearTabs,
   onToggleMobileMenu,
 }) {
-  const { mode, toggle } = useColorMode()
+  const { mode } = useColorMode()
   const logoSrc = mode === 'dark' ? './assets/dark.png' : './assets/Light.png'
   const [maximized, setMaximized] = useState(false)
   const [dragState, setDragState] = useState(null)
@@ -177,7 +171,7 @@ export default function TitleBar({
             <span className="titlebar-title">{title}</span>
           </button>
 
-          <span className="titlebar-divider" aria-hidden="true" />
+          {tabs.length > 0 ? <span className="titlebar-divider" aria-hidden="true" /> : null}
 
           <div
             className="app-tab-scroll"
@@ -188,19 +182,6 @@ export default function TitleBar({
             }}
             onDoubleClick={stopTitlebarDrag}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!activeTab}
-              className={`app-tab app-tab-home${!activeTab ? ' is-active' : ''}`}
-              onClick={onGoHome}
-              onMouseDown={stopTitlebarDrag}
-              onDoubleClick={stopTitlebarDrag}
-            >
-              <HomeOutlinedIcon sx={{ fontSize: 15 }} />
-              <span>Dashboard</span>
-            </button>
-
             {tabs.map((tab) => {
               const ModuleIcon = tab.kind === 'module' && modules?.[tab.module]?.Icon ? modules[tab.module].Icon : null
               const isDragging = dragState?.id === tab.id
@@ -251,41 +232,12 @@ export default function TitleBar({
               )
             })}
           </div>
-
-          {tabs.length > 0 ? (
-            <button
-              type="button"
-              className="app-tab-close-all"
-              onClick={onClearTabs}
-              onMouseDown={stopTitlebarDrag}
-              onDoubleClick={stopTitlebarDrag}
-              title="Close all tabs"
-            >
-              <ClearAllOutlinedIcon sx={{ fontSize: 15 }} />
-              <span>Close all</span>
-            </button>
-          ) : null}
         </>
       )}
 
       <div className="titlebar-drag" />
 
       <div className="titlebar-controls">
-        <Tooltip title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} arrow>
-          <button
-            type="button"
-            className="titlebar-btn titlebar-theme-btn"
-            onClick={toggle}
-            aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {mode === 'dark' ? (
-              <DarkModeOutlinedIcon sx={{ fontSize: 13 }} />
-            ) : (
-              <LightModeOutlinedIcon sx={{ fontSize: 13 }} />
-            )}
-          </button>
-        </Tooltip>
-
         {isElectron ? (
           <>
             <button

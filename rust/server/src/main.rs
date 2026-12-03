@@ -9,14 +9,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .init();
 
-    let settings = Settings::load();
+    let startup = Settings::load_startup();
     tracing::info!(
-        server = %settings.server,
-        port = settings.port,
-        database = %settings.database,
+        server = %startup.settings.server,
+        port = startup.settings.port,
+        database = %startup.settings.database,
+        configured = startup.configured,
+        source = %startup.source,
         "Granthika database configuration"
     );
-    let state = AppState::new(settings);
+    let state = AppState::from_startup(startup);
     let app = api_router(state);
     let port: u16 = std::env::var("SOUL_BACKEND_PORT")
         .ok()

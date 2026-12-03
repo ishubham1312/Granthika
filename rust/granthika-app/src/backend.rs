@@ -44,14 +44,16 @@ pub fn start() -> u16 {
         .local_addr()
         .map(|address| address.port())
         .unwrap_or(DEFAULT_PORT);
-    let settings = Settings::load();
+    let startup = Settings::load_startup();
     tracing::info!(
-        server = %settings.server,
-        port = settings.port,
-        database = %settings.database,
+        server = %startup.settings.server,
+        port = startup.settings.port,
+        database = %startup.settings.database,
+        configured = startup.configured,
+        source = %startup.source,
         "Embedded Granthika API starting"
     );
-    let app = api_router(AppState::new(settings));
+    let app = api_router(AppState::from_startup(startup));
     std::thread::Builder::new()
         .name("granthika-api".to_string())
         .spawn(move || {

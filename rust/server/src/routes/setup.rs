@@ -1,0 +1,184 @@
+use axum::extract::State;
+use axum::routing::{get, post};
+use axum::{Json, Router};
+use serde_json::{json, Value};
+
+use crate::config::{list_odbc_dsns, save_config_file, Settings, SetupInput};
+use crate::db::Db;
+use crate::error::{ApiError, ApiResult};
+use crate::routes::auth::get_library;
+use crate::AppState;
+
+pub fn router() -> Router<AppState> {
+    Router::new()
+        .route("/api/setup/status", get(setup_status))
+        .route("/api/setup/test", post(test_connection))
+        .route("/api/setup/databases", post(list_databases))
+        .route("/api/setup/save", post(save_connection))
+}
+
+async fn setup_status(State(state): State<AppState>) -> ApiResult<Json<Value>> {
+    let settings = state.current_settings();
+    let dsns = list_odbc_dsns();
+    let soul_detected = match &state.soul_defaults {
+        Some(soul) => {
+            let mut val = serde_json::to_value(soul.to_public()).unwrap_or(Value::Null);
+            if let Value::Object(ref mut map) = val {
+                map.insert("found".to_string(), Value::Bool(true));
+            }
+            val
+        }
+        None => json!({ "found": false }),
+    };
+
+    Ok(Json(json!({
+        "configured": state.is_configured(),
+        "source": state.current_source(),
+        "config": settings.to_public(),
+        "soulDetected": soul_detected,
+        "dsns": dsns,
+    })))
+}
+
+fn resolve_input(state: &AppState, input: &SetupInput) -> ApiResult<Settings> {
+    let current = state.current_settings();
+    Settings::from_setup_input(input, &current, state.soul_defaults.as_ref())
+        .map_err(ApiError::bad_request)
+}
+
+async fn probe_settings(settings: &Settings) -> ApiResult<(String, String, bool)> {
+    let probe = Db::new_ephemeral(settings);
+    let mut conn = probe.conn().await?;
+    let info = conn
+        .query_one(
+            "SELECT @@VERSION AS version, DB_NAME() AS db_name",
+            &[],
+        )
+        .await?
+        .unwrap_or(Value::Null);
+    let version = info
+        .get("version")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .lines()
+        .next()
+        .unwrap_or("SQL Server")
+        .trim()
+        .to_string();
+    let db_name = info
+        .get("db_name")
+        .and_then(Value::as_str)
+        .unwrap_or(&settings.database)
+        .trim()
+        .to_string();
+
+    let table_count = conn
+        .scalar(
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME IN ('UserDetail', 'm_libinfo')",
+            &[],
+        )
+        .await?
+        .and_then(|v| v.as_i64())
+        .unwrap_or(0);
+
+    Ok((version, db_name, table_count >= 1))
+}
+
+async fn test_connection(
+    State(state): State<AppState>,
+    Json(input): Json<SetupInput>,
+) -> ApiResult<Json<Value>> {
+    let settings = resolve_input(&state, &input)?;
+    let (sql_version, db_name, is_soul_db) = probe_settings(&settings).await?;
+
+    let message = if is_soul_db {
+        format!("Connected to \"{db_name}\" — SOUL database verified.")
+    } else {
+        format!(
+            "Connected to \"{db_name}\", but SOUL tables (UserDetail) were not found in this database."
+        )
+    };
+
+    Ok(Json(json!({
+        "ok": true,
+        "server": settings.server,
+        "database": db_name,
+        "sqlVersion": sql_version,
+        "isSoulDatabase": is_soul_db,
+        "message": message,
+    })))
+}
+
+async fn list_databases(
+    State(state): State<AppState>,
+    Json(mut input): Json<SetupInput>,
+) -> ApiResult<Json<Value>> {
+    if input.database.trim().is_empty() {
+        input.database = "master".to_string();
+    }
+    let mut settings = resolve_input(&state, &input)?;
+    settings.database = "master".to_string();
+
+    let probe = Db::new_ephemeral(&settings);
+    let mut conn = probe.conn().await?;
+    let rows = conn
+        .query(
+            "SELECT name FROM sys.databases \
+             WHERE state = 0 AND HAS_DBACCESS(name) = 1 \
+               AND name NOT IN ('master', 'tempdb', 'model', 'msdb') \
+             ORDER BY name",
+            &[],
+        )
+        .await?;
+
+    let mut databases: Vec<String> = rows
+        .into_iter()
+        .filter_map(|row| row.get("name").and_then(Value::as_str).map(|s| s.trim().to_string()))
+        .filter(|name| !name.is_empty())
+        .collect();
+
+    if databases.is_empty() {
+        let fallback = conn
+            .query(
+                "SELECT name FROM sys.databases WHERE state = 0 AND HAS_DBACCESS(name) = 1 ORDER BY name",
+                &[],
+            )
+            .await?;
+        databases = fallback
+            .into_iter()
+            .filter_map(|row| row.get("name").and_then(Value::as_str).map(|s| s.trim().to_string()))
+            .filter(|name| !name.is_empty())
+            .collect();
+    }
+
+    Ok(Json(json!({ "databases": databases })))
+}
+
+async fn save_connection(
+    State(state): State<AppState>,
+    Json(input): Json<SetupInput>,
+) -> ApiResult<Json<Value>> {
+    let settings = resolve_input(&state, &input)?;
+    let (_, db_name, is_soul_db) = probe_settings(&settings).await?;
+    if !is_soul_db {
+        return Err(ApiError::bad_request(format!(
+            "Connected to \"{db_name}\", but SOUL tables (UserDetail) were not found. Please select a valid SOUL 3.0 database."
+        )));
+    }
+
+    save_config_file(&settings).map_err(ApiError::internal)?;
+    state.reconfigure(settings.clone(), "saved");
+
+    let library = match state.db.conn().await {
+        Ok(mut conn) => get_library(&mut conn).await.ok(),
+        Err(_) => None,
+    };
+
+    Ok(Json(json!({
+        "ok": true,
+        "configured": true,
+        "config": settings.to_public(),
+        "library": library,
+        "message": format!("Connected to \"{db_name}\"."),
+    })))
+}

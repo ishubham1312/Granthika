@@ -170,10 +170,11 @@ function ForgotPasswordDialog({ open, onClose }) {
   )
 }
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, onOpenSetup, dbName = '' }) {
   const { mode, toggle } = useColorMode()
   const logoSrc = mode === 'dark' ? './assets/dark.png' : './assets/Light.png'
   const [library, setLibrary] = useState(null)
+  const [dbError, setDbError] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -184,16 +185,19 @@ export default function Login({ onLogin }) {
 
   useEffect(() => {
     let active = true
+    setDbError('')
     api
       .library()
       .then((data) => {
         if (active) setLibrary(data)
       })
-      .catch(() => { })
+      .catch((err) => {
+        if (active) setDbError(err?.message || 'Unable to reach database.')
+      })
     return () => {
       active = false
     }
-  }, [])
+  }, [dbName])
 
   const submit = async (event) => {
     event.preventDefault()
@@ -287,16 +291,51 @@ export default function Login({ onLogin }) {
         </div>
       </section>
 
-      <section className="auth-panel">
-        <div className="login-top-brand">
-          <span className="login-top-logo">
-            <img src={logoSrc} alt="Granthika" />
-          </span>
-          <div className="login-top-info">
-            <span className="login-top-name">Granthika</span>
-            <span className="login-top-sub">Library Management Software</span>
+      <section className="auth-panel login-panel">
+        <header className="login-topbar app-titlebar">
+          <div className="login-top-brand">
+            <span className="login-top-logo">
+              <img src={logoSrc} alt="Granthika" />
+            </span>
+            <div className="login-top-info">
+              <span className="login-top-name">Granthika</span>
+              <span className="login-top-sub">Library Management Software</span>
+            </div>
           </div>
-        </div>
+          <div className="titlebar-drag" />
+          {typeof window !== 'undefined' && window.soul?.isElectron ? (
+            <div className="titlebar-controls login-corner-controls">
+              <button
+                type="button"
+                className="titlebar-btn titlebar-minimize-btn"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  window.soul?.minimize?.()
+                }}
+                title="Minimize"
+                aria-label="Minimize"
+              >
+                <svg width="10" height="10" viewBox="0 0 10 10">
+                  <path d="M1 5h8" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="titlebar-btn titlebar-close-btn"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  window.soul?.close ? window.soul.close() : window.close()
+                }}
+                title="Close"
+                aria-label="Close"
+              >
+                <svg width="10" height="10" viewBox="0 0 10 10">
+                  <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          ) : null}
+        </header>
 
         <div className="auth-card">
           <div className="auth-header">
@@ -308,6 +347,18 @@ export default function Login({ onLogin }) {
             {error ? (
               <Alert severity="error" className="auth-alert" role="alert">
                 {error}
+              </Alert>
+            ) : dbError && onOpenSetup ? (
+              <Alert
+                severity="warning"
+                className="auth-alert"
+                action={
+                  <Button color="inherit" size="small" onClick={onOpenSetup}>
+                    Configure
+                  </Button>
+                }
+              >
+                Database unreachable
               </Alert>
             ) : null}
 
@@ -411,8 +462,6 @@ export default function Login({ onLogin }) {
             {locationText ? <span className="auth-library-sep">·</span> : null}
             {locationText ? <span className="auth-library-loc">{locationText}</span> : null}
           </div>
-
-          <div className="auth-copyright">Granthika · Limited Edition · v3.0.4</div>
         </div>
       </section>
 

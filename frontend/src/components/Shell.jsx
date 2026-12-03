@@ -427,7 +427,6 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
         onSelectTab={setActive}
         onCloseTab={closeTab}
         onReorderTabs={reorderTabs}
-        onClearTabs={clearTabs}
         onToggleMobileMenu={toggleSidebar}
       />
       <Box

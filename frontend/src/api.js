@@ -222,6 +222,10 @@ export const api = {
   del: (path) => request(path, { method: 'DELETE' }),
 
   library: () => request('/api/auth/library', { cacheTtl: 5 * MINUTE }),
+  setupStatus: () => request('/api/setup/status'),
+  setupTest: (body) => request('/api/setup/test', { method: 'POST', body }),
+  setupDatabases: (body) => request('/api/setup/databases', { method: 'POST', body }),
+  setupSave: (body) => request('/api/setup/save', { method: 'POST', body }),
   login: (username, password) =>
     request('/api/auth/login', { method: 'POST', body: { username, password } }),
   me: () => request('/api/auth/me'),
