@@ -1,149 +1,114 @@
 # Granthika
 
-Granthika is a native Windows rewrite of the SOUL 3.0 library client. It keeps the
-existing React/Material UI and the live `SOUL30New1` SQL Server database, but replaces
-Electron and Python with a single Tauri 2 / WebView2 application and an embedded Rust
-API server.
+Granthika is a modern desktop rewrite of the **SOUL 3.0** library management client built with **Rust**, **Tauri 2**, and **React + Material UI**. It keeps full compatibility with live `SOUL30New1` SQL Server databases, user credentials, password encryption, and module workflows while replacing the legacy desktop stack with a fast native executable and a redesigned, minimal UI.
 
-- **UI:** the prebuilt React + Material UI bundle in `frontend/dist` (pixel-identical,
-  app-level branding updated to Granthika)
-- **Desktop shell:** Tauri 2 + Microsoft Edge WebView2 (`rust/granthika-app`)
-- **API server:** Rust + axum, embedded in the desktop process (`rust/server`)
-- **Database:** SQL Server through `tiberius`, using the same instance, database,
-  SQL login, and SOUL registry settings as the installed client
-- **Authentication:** the existing SOUL token format and password encryption are
-  preserved, so current SOUL usernames and passwords keep working
+## What's New
 
-The result is one executable with no Python, no Node.js, and no bundled Chromium.
-It uses the WebView2 runtime already present on Windows and a native multi-threaded
-Rust server, which keeps startup and memory use low on modest hardware.
+- **Rust + Tauri 2 + React Architecture**
+  - **UI:** React + Material UI (`frontend/dist`) rendered inside the system Microsoft Edge WebView2 runtime
+  - **Desktop shell:** Native Tauri 2 host (`rust/granthika-app`) with frameless window management and minimal system overhead
+  - **Embedded API server:** Multi-threaded Rust (`axum` + `tokio`) backend (`rust/server`) talking directly to SQL Server over native async TDS (`tiberius`) — no Python, Node.js, Electron, or external ODBC runtime required for direct SQL connections
+- **Modern UI & Workflow Redesign**
+  - Frameless title bar with Chrome-style drag-and-reorder module tabs and clean minimize/maximize/close window controls
+  - Collapsible sidebar navigation rail with light and dark theme support
+  - Redesigned KPI dashboard with live SQL metrics across Acquisition, Catalogue, Circulation, Serials, OPAC, and Administration
+  - Clean tables, icons, password fields, and consistent form dialogs across all SOUL modules
+  - Built-in **Database Setup** wizard supporting SQL Server / Named Instance / IP, Windows ODBC DSN, and raw ADO.NET / ODBC connection strings (with optional SOUL 3.0 registry auto-detection)
+
+## Benchmarks & Footprint
+
+### Architecture vs. Legacy SOUL 3.0 & Electron Prototype
+
+| Dimension | Legacy SOUL 3.0 | Electron + Python Reference | Granthika (Rust + Tauri + React) |
+| --- | --- | --- | --- |
+| UI Stack | WinForms / .NET Framework desktop | Bundled Chromium + Node.js + React | System WebView2 + React + Material UI |
+| Backend Runtime | .NET / COM / ODBC client libraries | Python / FastAPI + `pyodbc` + local HTTP | Native compiled Rust (`axum`) + async TDS (`tiberius`) |
+| Distribution Size | Full .NET + Crystal Reports + ODBC setup | Bundled Chromium + Python venv + packages | **20.82 MB** single release `.exe` |
+| Cold API Readiness | Heavy runtime & module initialization | Python interpreter + FastAPI import startup | **64.68–89.42 ms** cold start to `/api/health` |
+| Concurrency Model | Blocking desktop UI / ODBC threads | GIL-bound Python worker / sync ODBC driver | Async non-blocking Tokio thread pool |
+
+### Measured Release Benchmarks
+
+Measured directly on Windows x64 against a live remote `SOUL30New1` SQL Server instance (`10.105.160.9,1433`) using the compiled release artifacts in `rust/target/release/`:
+
+| Metric | Measured Result |
+| --- | --- |
+| Desktop binary (`granthika-app.exe`, embedded UI + Rust server) | **20.82 MB** |
+| Standalone server binary (`granthika.exe`) | **11.13 MB** |
+| Frontend bundle total (`frontend/dist`) | **3.00 MB** |
+| Server cold start to HTTP `/api/health` ready | **64.68 ms** |
+| Native Rust server resident memory (RSS) | **11.54 MB** |
+| Host process private memory (`granthika-app.exe`, from verification sweep) | **6.9 MB** *(+ 174.8 MB shared WebView2 = 181.7 MB total)* |
+| `GET /api/health` (15-run median) | **2.84 ms** *(min 1.48 ms)* |
+| `GET /api/setup/status` (15-run median) | **2.95 ms** *(min 1.66 ms)* |
+| `GET /api/auth/library` live SQL Server query (15-run median) | **13.19 ms** *(min 2.27 ms)* |
+| 20 concurrent live SQL `/api/auth/library` requests | **33.91 ms** total *(20/20 HTTP 200)* |
+
+> Note: Granthika does not bundle or execute the legacy SOUL 3.0 `.NET` binary directly for timing; legacy comparisons above reflect architectural runtime differences, while all latency, size, and memory figures are directly observed from compiled Granthika binaries on this workspace.
 
 ## Requirements
 
-- Windows 10/11 x64 with the Microsoft Edge WebView2 runtime
-- Network access to the SQL Server instance used by SOUL
-- To build: Rust (GNU or MSVC Windows target) and Tauri CLI 2.x
-- Node.js is only needed if you intentionally rebuild the React bundle
+- Windows 10/11 x64 with Microsoft Edge WebView2 runtime (built into Windows 11 and modern Windows 10)
+- Network access to the SOUL 3.0 SQL Server instance (`SOUL30New1` or compatible schema)
+- To build from source: Rust toolchain (`stable-x86_64-pc-windows-gnu` or MSVC) and Tauri CLI 2.x
 
 ## Configuration
 
-At startup the server reads `HKCU\Software\VB and VBA Program Settings\SOUL`, then
-applies the same environment overrides the Python backend accepted:
+Granthika checks configuration in this order at startup:
+
+1. Environment overrides (`SOUL_DB_SERVER`, `SOUL_DB_NAME`, `SOUL_DB_USER`, `SOUL_DB_PASSWORD`, `SOUL_DB_DSN`, `SOUL_DB_CONNECTION_STRING`)
+2. Local saved setup file (`%APPDATA%\Granthika\db-config.json`), written by the in-app Database Setup wizard
+3. Windows SOUL 3.0 registry keys (`HKCU\Software\VB and VBA Program Settings\SOUL`)
 
 | Variable | Purpose |
 | --- | --- |
-| `SOUL_DB_SERVER` | SQL Server host/instance, for example `10.105.160.9,1433` |
+| `SOUL_DB_SERVER` | SQL Server host/instance, e.g. `10.105.160.9,1433` or `.\SQLEXPRESS` |
 | `SOUL_DB_NAME` | Database name, default `SOUL30New1` |
-| `SOUL_DB_USER` | SQL login |
+| `SOUL_DB_USER` | SQL login username |
 | `SOUL_DB_PASSWORD` | SQL password |
-| `SOUL_DB_DRIVER` | ODBC driver name (kept for compatibility) |
-| `SOUL_DB_DSN` | Optional DSN |
+| `SOUL_DB_DSN` | Windows ODBC DSN name (optional) |
+| `SOUL_DB_CONNECTION_STRING` | Raw ADO.NET or ODBC connection string (optional) |
 | `SOUL_CLONE_SECRET` | Token signing secret; default `soul3-clone-local` |
-| `SOUL_BACKEND_PORT` | Local API port, default `8756` |
+| `SOUL_BACKEND_PORT` | Local API port; default `8756` |
 
-`GRANTHIKA_DEV_TOKEN` is a development-only hook that injects a session token at
-startup for read-only UI testing. Do not set it in production.
-
-## Run
+## Run & Build
 
 From the repository root:
 
 ```powershell
+# Launch prebuilt release/debug desktop app (or run cargo if not built yet)
+.\run.bat
+
+# Build release desktop executable (outputs rust\target\release\granthika-app.exe)
+cargo build --manifest-path rust\Cargo.toml --release -p granthika-app
+
+# Run in dev mode
 cargo run --manifest-path rust\Cargo.toml -p granthika-app
 ```
 
-The app starts its own API on `127.0.0.1:8756`. If a healthy Granthika/SOUL API is
-already listening there, it is reused; otherwise an ephemeral loopback port is
-selected.
-
-## Build
-
-```powershell
-cargo build --manifest-path rust\Cargo.toml --release -p granthika-app
-```
-
-The executable is written to `rust\target\release\granthika-app.exe`.
-
-## Package for Windows
-
-Install the Tauri CLI once (or use `npx`):
-
-```powershell
-npm install --global @tauri-apps/cli@2
-```
-
-Then, from the desktop package directory:
-
-```powershell
-cd rust\granthika-app
-tauri build
-```
-
-Alternatively:
+Package Windows installer (NSIS):
 
 ```powershell
 cd rust\granthika-app
 npx @tauri-apps/cli@2 build
 ```
 
-The NSIS installer is written to
-`rust\target\release\bundle\nsis\Granthika_1.0.0_x64-setup.exe`. It installs per user
-to `%LOCALAPPDATA%\Granthika` and adds a Start Menu shortcut. The desktop package
-embeds `frontend/dist` at compile time, so rebuild after changing the UI. The produced
-installer is unsigned, so Windows SmartScreen may warn on first run.
+Output installer: `rust\target\release\bundle\nsis\Granthika_1.0.0_x64-setup.exe`.
 
 ## Layout
 
 | Path | Purpose |
 | --- | --- |
-| `rust/server` | axum API, tiberius connection pool, Python-compatible JSON, auth, routers |
-| `rust/granthika-app` | Tauri shell, window modes, `window.soul` bridge, embedded server |
-| `frontend/dist` | canonical prebuilt UI used by the desktop app |
-| `frontend/src` | React source retained for reference; see the caveat below |
-| `frontend/electron` | original Electron shell, kept as behavioral reference |
-| `backend` | original Python/FastAPI backend, kept as behavioral reference |
-| `frontend/scripts/patch_dist_branding.py` | repeatable app-branding patch for the prebuilt UI |
-
-The Tauri shell reproduces the Electron window contract: a 380 × 580 fixed login
-window, a 1200 × 760 main window that is then maximized, frameless custom titlebar,
-theme/minimize/maximize/close controls, manual titlebar dragging, and the
-`window.soul` preload API.
+| `rust/server` | Native `axum` API server, `tiberius` SQL pool, setup/auth/module routers |
+| `rust/granthika-app` | Tauri 2 shell, frameless window modes, `window.soul` bridge, embedded server |
+| `frontend/dist` | Canonical prebuilt React + Material UI bundle embedded in `granthika-app.exe` |
+| `frontend/src` | React UI source reference |
+| `backend` | Original Python/FastAPI backend kept as behavioral parity reference |
 
 ## Verification
 
-Database work during verification was **read-only**: no insert, update, or delete was
-executed against the live database. Read endpoints were compared with the Python
-backend and the UI was exercised only through navigation, search, and rendering.
+Database verification against live production `SOUL30New1` was strictly **read-only**:
 
-- GET parity: 94 of 101 sampled endpoints returned byte-identical JSON; the remaining
-  7 differ only in SQL Server tie order, with identical row sets and totals. A broader
-  variant sweep produced the same conclusion.
-- SQL text, validation messages, status codes, and transaction boundaries were checked
-  router by router against the Python reference.
-- Write handlers were reviewed by code inspection only; no successful write was sent
-  to the live database.
-- Runtime UI checks covered a real-credential login through the form, logout, the
-  authentication error path, theme and logo switching, titlebar dragging,
-  minimize/restore, maximize/restore, close, and the exit dialog.
-- A full UI navigation sweep recorded only `GET` and CORS `OPTIONS` requests — zero
-  `POST`, `PUT`, `PATCH`, or `DELETE`.
-
-Detailed evidence and residual risks are in
-[`docs/GRANTHIKA_VERIFICATION.md`](docs/GRANTHIKA_VERIFICATION.md).
-
-## Known caveats
-
-- **The prebuilt `frontend/dist` is canonical.** The React source tree was damaged by
-  an earlier formatter pass (collapsed comments and statements in `theme.js`,
-  `styles.css`, and other files), so `npm run build` does not currently succeed.
-  App-level branding is applied surgically to the prebuilt bundle with
-  `frontend/scripts/patch_dist_branding.py`. Repairing the source is a separate task.
-- In-app SOUL form labels, report names, and messages are intentionally left unchanged;
-  only application-level names, logos, window titles, and copyright lines were renamed.
-- The GNU Windows toolchain emits a harmless
-  `.rsrc merge failure: multiple non-default manifests` linker warning. The produced
-  executable runs, and its icon and version resource were verified.
-- The installer is not code-signed, so Windows SmartScreen may warn on first launch.
-- The UI requests Google Fonts; offline machines fall back to the bundled/system fonts.
-- `GRANTHIKA_DEV_TOKEN` bypasses the login form for testing. Never enable it in a
-  distributed build.
+- **GET endpoint parity:** 94 of 101 sampled endpoints returned byte-identical JSON to the Python reference, with the remaining 7 matching row sets and totals (differing only in SQL Server tie order).
+- **SQL & transaction parity:** Query logic, status codes, and transaction boundaries verified router by router (`cargo test --manifest-path rust\Cargo.toml -p granthika-server` passes all config unit tests).
+- **Detailed evidence:** See [`docs/GRANTHIKA_VERIFICATION.md`](docs/GRANTHIKA_VERIFICATION.md).

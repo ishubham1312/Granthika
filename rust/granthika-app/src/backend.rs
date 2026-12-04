@@ -53,7 +53,10 @@ pub fn start() -> u16 {
         source = %startup.source,
         "Embedded Granthika API starting"
     );
-    let app = api_router(AppState::from_startup(startup));
+    let configured = startup.configured;
+    let state = AppState::from_startup(startup);
+    let warm_db = state.db.clone();
+    let app = api_router(state);
     std::thread::Builder::new()
         .name("granthika-api".to_string())
         .spawn(move || {
@@ -62,6 +65,9 @@ pub fn start() -> u16 {
                 .build()
                 .expect("unable to start the Granthika async runtime");
             runtime.block_on(async move {
+                if configured {
+                    warm_db.warm(2);
+                }
                 let listener = tokio::net::TcpListener::from_std(listener)
                     .expect("unable to adopt the Granthika API listener");
                 if let Err(error) = axum::serve(listener, app).await {

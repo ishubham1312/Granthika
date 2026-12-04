@@ -18,7 +18,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         source = %startup.source,
         "Granthika database configuration"
     );
+    let configured = startup.configured;
     let state = AppState::from_startup(startup);
+    if configured {
+        state.db.warm(2);
+    }
     let app = api_router(state);
     let port: u16 = std::env::var("SOUL_BACKEND_PORT")
         .ok()

@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use axum::extract::State;
 use axum::routing::get;
 use axum::{Json, Router};
@@ -7,6 +9,8 @@ use crate::auth::AuthUser;
 use crate::error::ApiResult;
 use crate::routes::auth::get_library;
 use crate::AppState;
+
+const DASHBOARD_CACHE_TTL: Duration = Duration::from_secs(15);
 
 pub fn router() -> Router<AppState> {
     Router::new().route("/api/dashboard", get(dashboard))
@@ -35,9 +39,9 @@ async fn chart_counts(
     Ok((get("today"), get("week"), get("month")))
 }
 
-async fn dashboard(State(state): State<AppState>, AuthUser(user): AuthUser) -> ApiResult<Json<Value>> {
-    let mut conn = state.db.conn().await?;
-    let row = conn
+async fn fetch_counts(state: &AppState) -> ApiResult<Value> {
+    let row = state
+        .db
         .query_one(
             "SELECT \
                 (SELECT COUNT(*) FROM m_member) AS members, \
@@ -56,7 +60,7 @@ async fn dashboard(State(state): State<AppState>, AuthUser(user): AuthUser) -> A
             .and_then(|value| value.as_i64().or_else(|| value.as_f64().map(|v| v as i64)))
             .unwrap_or(0)
     };
-    let counts = json!({
+    Ok(json!({
         "members": get("members"),
         "uniqueMaterial": get("uniqueMaterial"),
         "multipleMaterial": get("multipleMaterial"),
@@ -64,38 +68,63 @@ async fn dashboard(State(state): State<AppState>, AuthUser(user): AuthUser) -> A
         "pendingReceived": get("pendingReceived"),
         "pendingAccessioning": get("pendingAccessioning"),
         "illIssued": get("illIssued")
-    });
+    }))
+}
 
-    let last_accessions = conn
+async fn fetch_accessions(state: &AppState) -> ApiResult<Vec<String>> {
+    let last_accessions = state
+        .db
         .query(
             "SELECT TOP 5 RecID, p852 FROM Location ORDER BY LastOperatedDT DESC, RecID DESC",
             &[],
         )
         .await?;
-    let accessions: Vec<String> = last_accessions
+    Ok(last_accessions
         .iter()
         .filter_map(|row| row.get("p852").and_then(Value::as_str))
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
-        .collect();
+        .collect())
+}
 
-    let books = chart_counts(&state, "Location", "DateofAcq").await?;
-    let issued = chart_counts(&state, "t_issue", "iss_dt").await?;
-    let members = chart_counts(&state, "m_member", "mem_entry_dt").await?;
-    let library = get_library(&mut conn).await?;
-    drop(conn);
+async fn fetch_library(state: &AppState) -> ApiResult<Value> {
+    let mut conn = state.db.conn().await?;
+    get_library(&mut conn).await
+}
 
-    let charts = json!({
-        "today": {"newBooks": books.0, "booksIssued": issued.0, "newMembers": members.0},
-        "week": {"newBooks": books.1, "booksIssued": issued.1, "newMembers": members.1},
-        "month": {"newBooks": books.2, "booksIssued": issued.2, "newMembers": members.2}
-    });
+async fn dashboard(State(state): State<AppState>, AuthUser(user): AuthUser) -> ApiResult<Json<Value>> {
+    let summary = state
+        .cache
+        .get_or_set("dashboard:summary", DASHBOARD_CACHE_TTL, || async {
+            let (counts, accessions, books, issued, members, library) = tokio::try_join!(
+                fetch_counts(&state),
+                fetch_accessions(&state),
+                chart_counts(&state, "Location", "DateofAcq"),
+                chart_counts(&state, "t_issue", "iss_dt"),
+                chart_counts(&state, "m_member", "mem_entry_dt"),
+                fetch_library(&state),
+            )?;
+
+            let charts = json!({
+                "today": {"newBooks": books.0, "booksIssued": issued.0, "newMembers": members.0},
+                "week": {"newBooks": books.1, "booksIssued": issued.1, "newMembers": members.1},
+                "month": {"newBooks": books.2, "booksIssued": issued.2, "newMembers": members.2}
+            });
+
+            Ok(json!({
+                "counts": counts,
+                "lastAccessions": accessions,
+                "charts": charts,
+                "library": library
+            }))
+        })
+        .await?;
 
     Ok(Json(json!({
-        "counts": counts,
-        "lastAccessions": accessions,
-        "charts": charts,
-        "library": library,
+        "counts": summary["counts"],
+        "lastAccessions": summary["lastAccessions"],
+        "charts": summary["charts"],
+        "library": summary["library"],
         "user": {
             "name": user.get("U_Name").cloned().unwrap_or(Value::Null),
             "group": user.get("GroupName").cloned().unwrap_or_else(|| Value::String(String::new()))

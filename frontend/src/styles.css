@@ -3245,14 +3245,56 @@ input[type='password']::-ms-clear {
   height: 100%;
 }
 .app-sidebar .sidebar-collapse {
-  top: 12px;
+  top: 14px;
   right: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-2);
+  box-shadow: var(--shadow-sm);
+}
+.app-sidebar .sidebar-collapse:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-contrast);
+  transform: scale(1.06);
+}
+.app-shell.is-collapsed .sidebar-collapse {
+  top: 14px;
+  right: -12px;
+  left: auto;
+  transform: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+.app-shell.is-collapsed .sidebar-collapse:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-contrast);
+  transform: scale(1.06);
 }
 .app-shell.is-collapsed .sidebar-nav {
-  padding: 14px 9px 10px;
+  padding: 10px 9px;
+}
+.app-shell.is-collapsed .nav-item {
+  width: 44px;
+  height: 42px;
+  margin: 3px auto;
+  padding: 0;
+  border-radius: 12px;
 }
 .app-shell.is-collapsed .sidebar-section-label:first-child {
-  display: none;
+  display: block;
+  visibility: hidden;
+  height: 28px;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
 }
 @media (max-width: 900px) {
   .titlebar-menu-btn {

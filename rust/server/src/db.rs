@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use chrono::{NaiveDate, TimeDelta};
@@ -99,9 +99,16 @@ fn build_tiberius_config(settings: &Settings) -> Config {
     config
 }
 
+const IDLE_TTL: Duration = Duration::from_secs(90);
+
+struct PooledClient {
+    client: Client<tokio_util::compat::Compat<TcpStream>>,
+    idle_since: Instant,
+}
+
 struct Inner {
     config: RwLock<Config>,
-    idle: std::sync::Mutex<Vec<Client<tokio_util::compat::Compat<TcpStream>>>>,
+    idle: std::sync::Mutex<Vec<PooledClient>>,
     epoch: AtomicU64,
     size: usize,
     permits: Arc<Semaphore>,
@@ -164,13 +171,26 @@ impl Db {
             .await
             .map_err(|_| ApiError::internal("Database pool is closed."))?;
         let epoch = self.inner.epoch.load(Ordering::SeqCst);
-        if let Some(client) = self.inner.idle.lock().unwrap().pop() {
+        let pooled = {
+            let mut idle = self.inner.idle.lock().unwrap();
+            let mut candidate = None;
+            while let Some(entry) = idle.pop() {
+                if entry.idle_since.elapsed() < IDLE_TTL {
+                    candidate = Some(entry.client);
+                    break;
+                }
+            }
+            candidate
+        };
+        if let Some(client) = pooled {
             return Ok(Conn {
                 db: self.clone(),
                 client: Some(client),
                 permit,
                 epoch,
                 in_tx: false,
+                reusable: true,
+                from_pool: true,
             });
         }
         let client = self.connect_client().await?;
@@ -181,7 +201,45 @@ impl Db {
             permit,
             epoch,
             in_tx: false,
+            reusable: true,
+            from_pool: false,
         })
+    }
+
+    /// Pre-warm up to `count` idle database connections in the background so
+    /// the first interactive queries avoid cold TCP/TDS handshake latency.
+    pub fn warm(&self, count: usize) {
+        let target = count.min(self.inner.size);
+        if target == 0 {
+            return;
+        }
+        let db = self.clone();
+        tokio::spawn(async move {
+            for _ in 0..target {
+                if db.inner.idle.lock().unwrap().len() >= target {
+                    break;
+                }
+                let Ok(permit) = db.inner.permits.clone().try_acquire_owned() else {
+                    break;
+                };
+                let epoch = db.inner.epoch.load(Ordering::SeqCst);
+                match db.connect_client().await {
+                    Ok(client) => {
+                        if epoch == db.inner.epoch.load(Ordering::SeqCst) {
+                            let mut idle = db.inner.idle.lock().unwrap();
+                            if idle.len() < db.inner.size {
+                                idle.push(PooledClient {
+                                    client,
+                                    idle_since: Instant::now(),
+                                });
+                            }
+                        }
+                        drop(permit);
+                    }
+                    Err(_) => break,
+                }
+            }
+        });
     }
 
     async fn connect_client(&self) -> ApiResult<Client<tokio_util::compat::Compat<TcpStream>>> {
@@ -203,19 +261,56 @@ impl Db {
     }
 
     /// Convenience: run a SELECT and return rows as JSON objects.
+    /// Automatically retries once on a fresh socket if a pooled idle socket failed.
     pub async fn query(&self, sql: &str, params: &[SqlParam]) -> ApiResult<Vec<Value>> {
         let mut conn = self.conn().await?;
-        conn.query(sql, params).await
+        let from_pool = conn.from_pool;
+        match conn.query_raw(sql, params).await {
+            Ok(rows) => Ok(rows),
+            Err(err) if from_pool && is_transient_transport_error(&err) => {
+                conn.reusable = false;
+                drop(conn);
+                let mut fresh = self.conn_fresh().await?;
+                fresh.query(sql, params).await
+            }
+            Err(err) => {
+                conn.reusable = false;
+                Err(err.into())
+            }
+        }
+    }
+
+    async fn conn_fresh(&self) -> ApiResult<Conn> {
+        let permit = self
+            .inner
+            .permits
+            .clone()
+            .acquire_owned()
+            .await
+            .map_err(|_| ApiError::internal("Database pool is closed."))?;
+        let client = self.connect_client().await?;
+        let epoch = self.inner.epoch.load(Ordering::SeqCst);
+        Ok(Conn {
+            db: self.clone(),
+            client: Some(client),
+            permit,
+            epoch,
+            in_tx: false,
+            reusable: true,
+            from_pool: false,
+        })
     }
 
     pub async fn query_one(&self, sql: &str, params: &[SqlParam]) -> ApiResult<Option<Value>> {
-        let mut conn = self.conn().await?;
-        conn.query_one(sql, params).await
+        Ok(self.query(sql, params).await?.into_iter().next())
     }
 
     pub async fn scalar(&self, sql: &str, params: &[SqlParam]) -> ApiResult<Option<Value>> {
-        let mut conn = self.conn().await?;
-        conn.scalar(sql, params).await
+        let rows = self.query(sql, params).await?;
+        let Some(Value::Object(object)) = rows.into_iter().next() else {
+            return Ok(None);
+        };
+        Ok(object.into_values().next())
     }
 
     /// Convenience write: the connection's implicit transaction is committed.
@@ -241,6 +336,12 @@ pub struct Conn {
     /// connection dropped with an open transaction is closed (rolled back)
     /// instead of being returned to the pool.
     in_tx: bool,
+    reusable: bool,
+    from_pool: bool,
+}
+
+fn is_transient_transport_error(err: &tiberius::error::Error) -> bool {
+    matches!(err, tiberius::error::Error::Io { .. })
 }
 
 impl Conn {
@@ -248,7 +349,11 @@ impl Conn {
         self.client.as_mut().expect("connection already taken")
     }
 
-    pub async fn query(&mut self, sql: &str, params: &[SqlParam]) -> ApiResult<Vec<Value>> {
+    async fn query_raw(
+        &mut self,
+        sql: &str,
+        params: &[SqlParam],
+    ) -> Result<Vec<Value>, tiberius::error::Error> {
         let query = build_query(sql, params);
         let mut stream = query.query(self.client()).await?;
         let mut rows = Vec::new();
@@ -258,6 +363,16 @@ impl Conn {
             }
         }
         Ok(rows)
+    }
+
+    pub async fn query(&mut self, sql: &str, params: &[SqlParam]) -> ApiResult<Vec<Value>> {
+        match self.query_raw(sql, params).await {
+            Ok(rows) => Ok(rows),
+            Err(err) => {
+                self.reusable = false;
+                Err(err.into())
+            }
+        }
     }
 
     pub async fn query_one(&mut self, sql: &str, params: &[SqlParam]) -> ApiResult<Option<Value>> {
@@ -293,12 +408,24 @@ impl Conn {
             self.in_tx = true;
         }
         let query = build_query(sql, params);
-        Ok(query.execute(self.client()).await?.total())
+        match query.execute(self.client()).await {
+            Ok(res) => Ok(res.total()),
+            Err(err) => {
+                self.reusable = false;
+                Err(err.into())
+            }
+        }
     }
 
     async fn raw_execute(&mut self, sql: &str) -> ApiResult<u64> {
         let query = Query::new(sql.to_string());
-        Ok(query.execute(self.client()).await?.total())
+        match query.execute(self.client()).await {
+            Ok(res) => Ok(res.total()),
+            Err(err) => {
+                self.reusable = false;
+                Err(err.into())
+            }
+        }
     }
 
     pub async fn execute_many(&mut self, statements: &[(&str, Vec<SqlParam>)]) -> ApiResult<()> {
@@ -448,16 +575,20 @@ fn normalize_placeholders(sql: &str) -> Cow<'_, str> {
 
 impl Drop for Conn {
     fn drop(&mut self) {
-        if self.in_tx || self.epoch != self.db.inner.epoch.load(Ordering::SeqCst) {
+        if !self.reusable || self.in_tx || self.epoch != self.db.inner.epoch.load(Ordering::SeqCst)
+        {
             // Closing the TCP connection makes SQL Server roll back the open
-            // transaction, or discards stale connections after reconfigure.
+            // transaction, or discards broken/stale connections.
             self.client.take();
             return;
         }
         if let Some(client) = self.client.take() {
             let mut idle = self.db.inner.idle.lock().unwrap();
             if idle.len() < self.db.inner.size {
-                idle.push(client);
+                idle.push(PooledClient {
+                    client,
+                    idle_since: Instant::now(),
+                });
             }
         }
         // The permit is released when this struct is dropped.
