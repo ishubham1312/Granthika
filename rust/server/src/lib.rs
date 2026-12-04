@@ -10,20 +10,62 @@ pub mod state;
 use std::time::Duration;
 
 use axum::extract::{DefaultBodyLimit, Request, State};
-use axum::http::{Method, StatusCode};
+use axum::http::header::{AUTHORIZATION, CACHE_CONTROL, CONTENT_TYPE};
+use axum::http::{HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::Response;
 use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{json, Value};
 use tower_http::compression::CompressionLayer;
-use tower_http::cors::CorsLayer;
+use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::trace::TraceLayer;
 
 pub use config::Settings;
 pub use state::AppState;
 
+fn is_allowed_origin(origin: &str) -> bool {
+    let lower = origin.trim().to_ascii_lowercase();
+    if matches!(
+        lower.as_str(),
+        "tauri://localhost" | "http://tauri.localhost" | "https://tauri.localhost"
+    ) {
+        return true;
+    }
+    let Some(rest) = lower
+        .strip_prefix("http://")
+        .or_else(|| lower.strip_prefix("https://"))
+    else {
+        return false;
+    };
+    let host_port = rest.split('/').next().unwrap_or("");
+    let host = match host_port.split_once(':') {
+        Some((h, port)) => {
+            if port.is_empty() || !port.bytes().all(|b| b.is_ascii_digit()) {
+                return false;
+            }
+            h
+        }
+        None => host_port,
+    };
+    matches!(host, "localhost" | "127.0.0.1" | "tauri.localhost")
+}
+
 pub fn api_router(state: AppState) -> Router {
+    let cors = CorsLayer::new()
+        .allow_origin(AllowOrigin::predicate(|origin, _| {
+            origin.to_str().map(is_allowed_origin).unwrap_or(false)
+        }))
+        .allow_methods([
+            Method::GET,
+            Method::POST,
+            Method::PUT,
+            Method::DELETE,
+            Method::OPTIONS,
+        ])
+        .allow_headers([AUTHORIZATION, CONTENT_TYPE])
+        .max_age(Duration::from_secs(3600));
+
     Router::new()
         .route("/api/health", get(health))
         .merge(routes::router())
@@ -31,11 +73,9 @@ pub fn api_router(state: AppState) -> Router {
             state.clone(),
             invalidate_cache,
         ))
+        .layer(middleware::from_fn(security_headers))
         .layer(CompressionLayer::new())
-        .layer(
-            CorsLayer::very_permissive()
-                .max_age(Duration::from_secs(86_400)),
-        )
+        .layer(cors)
         .layer(DefaultBodyLimit::max(64 * 1024 * 1024))
         .layer(TraceLayer::new_for_http())
         .with_state(state)
@@ -45,6 +85,19 @@ async fn health() -> Json<Value> {
     Json(json!({"status": "ok", "version": "3.0.4"}))
 }
 
+async fn security_headers(request: Request, next: Next) -> Response {
+    let mut response = next.run(request).await;
+    let headers = response.headers_mut();
+    headers.insert(
+        "x-content-type-options",
+        HeaderValue::from_static("nosniff"),
+    );
+    headers.insert("x-frame-options", HeaderValue::from_static("DENY"));
+    headers.insert("referrer-policy", HeaderValue::from_static("no-referrer"));
+    headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response
+}
+
 async fn invalidate_cache(
     State(state): State<AppState>,
     request: Request,
@@ -52,10 +105,8 @@ async fn invalidate_cache(
 ) -> Response {
     let method = request.method().clone();
     let response = next.run(request).await;
-    if !matches!(
-        method,
-        Method::GET | Method::HEAD | Method::OPTIONS
-    ) && response.status().is_success()
+    if !matches!(method, Method::GET | Method::HEAD | Method::OPTIONS)
+        && response.status().is_success()
     {
         state.cache.clear();
         auth::clear_user_cache(None);

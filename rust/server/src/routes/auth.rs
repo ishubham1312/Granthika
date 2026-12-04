@@ -1,11 +1,12 @@
 use axum::extract::{Query, State};
+use axum::http::HeaderMap;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 
 use crate::auth::{self, AuthUser};
-use crate::crypto::{encrypt_password, password_matches};
+use crate::crypto::{answer_matches, encrypt_password, is_modern_hash, password_matches, MAX_SECRET_LEN};
 use crate::db::{Conn, SqlParam};
 use crate::error::{ApiError, ApiResult};
 use crate::AppState;
@@ -14,6 +15,7 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/api/auth/library", get(public_library))
         .route("/api/auth/login", post(login))
+        .route("/api/auth/logout", post(logout))
         .route("/api/auth/me", post(me).get(me))
         .route("/api/auth/change-password", post(change_password))
         .route("/api/auth/question", get(security_question))
@@ -136,22 +138,37 @@ async fn login(
             "Please enter the password, blank password will not be accepted.",
         ));
     }
+    if username.len() > 255 || password.len() > MAX_SECRET_LEN {
+        return Err(ApiError::bad_request("Invalid credentials length."));
+    }
+
+    auth::check_rate_limit("login", &username)?;
 
     let mut conn = state.db.conn().await?;
     let row = conn
         .query_one(
             "SELECT TOP 1 UserId, U_Name, U_Pass, GroupID FROM UserDetail \
              WHERE U_Name = @P1 ORDER BY UserId",
-            &[SqlParam::Str(username)],
+            &[SqlParam::Str(username.clone())],
         )
         .await?;
     let Some(row) = row else {
+        auth::record_auth_failure("login", &username);
         return Err(ApiError::unauthorized("Please verify user name or password."));
     };
     let stored = text(&row, "U_Pass");
+    if !is_modern_hash(&stored) {
+        auth::record_auth_failure("login", &username);
+        return Err(ApiError::unauthorized(
+            "This account uses legacy password encryption and must be reset with --set-password or Forgot password before signing in.",
+        ));
+    }
     if !password_matches(&stored, &password) {
+        auth::record_auth_failure("login", &username);
         return Err(ApiError::unauthorized("Please verify user name or password."));
     }
+    auth::clear_auth_failures("login", &username);
+
     let login_name = text(&row, "U_Name");
     drop(conn);
     let Some(user) = auth::user_context(&state, &login_name).await? else {
@@ -164,6 +181,13 @@ async fn login(
         "user": user,
         "library": library
     })))
+}
+
+async fn logout(headers: HeaderMap) -> ApiResult<Json<Value>> {
+    if let Some(token) = auth::token_from_headers(&headers) {
+        auth::revoke_token(&token);
+    }
+    Ok(Json(json!({ "ok": true })))
 }
 
 async fn me(State(state): State<AppState>, AuthUser(user): AuthUser) -> ApiResult<Json<Value>> {
@@ -180,6 +204,9 @@ async fn change_password(
     let new_password = body.new_password.trim().to_string();
     if new_password.is_empty() {
         return Err(ApiError::bad_request("Please enter the new password."));
+    }
+    if new_password.len() > MAX_SECRET_LEN {
+        return Err(ApiError::bad_request("Password is too long (max 128 characters)."));
     }
     if body.current_password.trim().is_empty() {
         return Err(ApiError::bad_request("Please enter the current password."));
@@ -214,17 +241,32 @@ async fn security_question(
     State(state): State<AppState>,
     Query(query): Query<QuestionQuery>,
 ) -> ApiResult<Json<Value>> {
+    let username = query.username.trim().to_string();
+    if username.is_empty() {
+        return Err(ApiError::bad_request("Please enter user name."));
+    }
+    auth::check_rate_limit("question", &username)?;
     let mut conn = state.db.conn().await?;
     let row = conn
         .query_one(
-            "SELECT TOP 1 U_Name, Question FROM UserDetail WHERE U_Name = @P1 ORDER BY UserId",
-            &[SqlParam::Str(query.username.trim().to_string())],
+            "SELECT TOP 1 U_Name, Question, Answer FROM UserDetail WHERE U_Name = @P1 ORDER BY UserId",
+            &[SqlParam::Str(username.clone())],
         )
         .await?
-        .ok_or_else(|| ApiError::not_found("Please verify user name."))?;
+        .ok_or_else(|| {
+            auth::record_auth_failure("question", &username);
+            ApiError::not_found("Please verify user name.")
+        })?;
+    let question = text(&row, "Question").trim().to_string();
+    let answer = text(&row, "Answer").trim().to_string();
+    if question.is_empty() || answer.is_empty() {
+        return Err(ApiError::bad_request(
+            "Security question is not configured for this user.",
+        ));
+    }
     Ok(Json(json!({
         "username": row.get("U_Name").cloned().unwrap_or(Value::Null),
-        "question": text(&row, "Question").trim()
+        "question": question
     })))
 }
 
@@ -242,18 +284,37 @@ async fn reset_password(
             "Please enter the password, blank password will not be accepted.",
         ));
     }
+    if new_password.len() > MAX_SECRET_LEN {
+        return Err(ApiError::bad_request("Password is too long (max 128 characters)."));
+    }
+    if body.answer.trim().is_empty() {
+        return Err(ApiError::bad_request("Please enter the security answer."));
+    }
+    auth::check_rate_limit("reset", &username)?;
+
     let mut conn = state.db.conn().await?;
     let row = conn
         .query_one(
-            "SELECT TOP 1 UserId, Answer FROM UserDetail WHERE U_Name = @P1 ORDER BY UserId",
-            &[SqlParam::Str(username)],
+            "SELECT TOP 1 UserId, Question, Answer FROM UserDetail WHERE U_Name = @P1 ORDER BY UserId",
+            &[SqlParam::Str(username.clone())],
         )
         .await?
-        .ok_or_else(|| ApiError::not_found("Please verify user name."))?;
-    let stored = text(&row, "Answer").trim().to_lowercase();
-    if stored != body.answer.trim().to_lowercase() {
+        .ok_or_else(|| {
+            auth::record_auth_failure("reset", &username);
+            ApiError::not_found("Please verify user name.")
+        })?;
+    let question = text(&row, "Question").trim().to_string();
+    let stored = text(&row, "Answer");
+    if question.is_empty() || stored.trim().is_empty() {
+        return Err(ApiError::bad_request(
+            "Security question is not configured for this user.",
+        ));
+    }
+    if !answer_matches(&stored, &body.answer) {
+        auth::record_auth_failure("reset", &username);
         return Err(ApiError::bad_request("You have provided wrong answer."));
     }
+    auth::clear_auth_failures("reset", &username);
     conn.execute(
         "UPDATE UserDetail SET U_Pass = @P1 WHERE UserId = @P2",
         &[

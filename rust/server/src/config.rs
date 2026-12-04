@@ -174,13 +174,155 @@ pub fn config_file_path() -> PathBuf {
     PathBuf::from("granthika-db-config.json")
 }
 
+#[cfg(windows)]
+mod dpapi {
+    use base64::Engine;
+    use std::ptr;
+
+    const CRYPTPROTECT_UI_FORBIDDEN: u32 = 0x1;
+    const ENTROPY: &[u8] = b"GranthikaDbConfigV1";
+    const PREFIX: &str = "dpapi:";
+
+    #[repr(C)]
+    struct DataBlob {
+        cb_data: u32,
+        pb_data: *mut u8,
+    }
+
+    #[link(name = "crypt32")]
+    extern "system" {
+        fn CryptProtectData(
+            p_data_in: *const DataBlob,
+            sz_data_descr: *const u16,
+            p_optional_entropy: *const DataBlob,
+            pv_reserved: *mut core::ffi::c_void,
+            p_prompt_struct: *mut core::ffi::c_void,
+            dw_flags: u32,
+            p_data_out: *mut DataBlob,
+        ) -> i32;
+
+        fn CryptUnprotectData(
+            p_data_in: *const DataBlob,
+            ppsz_data_descr: *mut *mut u16,
+            p_optional_entropy: *const DataBlob,
+            pv_reserved: *mut core::ffi::c_void,
+            p_prompt_struct: *mut core::ffi::c_void,
+            dw_flags: u32,
+            p_data_out: *mut DataBlob,
+        ) -> i32;
+    }
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn LocalFree(hmem: *mut core::ffi::c_void) -> *mut core::ffi::c_void;
+    }
+
+    pub fn is_sealed(value: &str) -> bool {
+        value.starts_with(PREFIX)
+    }
+
+    pub fn seal(plain: &str) -> Result<String, String> {
+        if plain.is_empty() || is_sealed(plain) {
+            return Ok(plain.to_string());
+        }
+        let in_blob = DataBlob {
+            cb_data: u32::try_from(plain.len()).map_err(|_| "Secret too large".to_string())?,
+            pb_data: plain.as_ptr() as *mut u8,
+        };
+        let entropy = DataBlob {
+            cb_data: ENTROPY.len() as u32,
+            pb_data: ENTROPY.as_ptr() as *mut u8,
+        };
+        let mut out = DataBlob {
+            cb_data: 0,
+            pb_data: ptr::null_mut(),
+        };
+        let ok = unsafe {
+            CryptProtectData(
+                &in_blob,
+                ptr::null(),
+                &entropy,
+                ptr::null_mut(),
+                ptr::null_mut(),
+                CRYPTPROTECT_UI_FORBIDDEN,
+                &mut out,
+            )
+        };
+        if ok == 0 || out.pb_data.is_null() {
+            return Err("Windows DPAPI failed to encrypt database credential.".to_string());
+        }
+        let bytes = unsafe { std::slice::from_raw_parts(out.pb_data, out.cb_data as usize) };
+        let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
+        unsafe {
+            LocalFree(out.pb_data.cast());
+        }
+        Ok(format!("{PREFIX}{encoded}"))
+    }
+
+    pub fn unseal(value: &str) -> Option<String> {
+        let Some(b64) = value.strip_prefix(PREFIX) else {
+            return Some(value.to_string());
+        };
+        let mut raw = base64::engine::general_purpose::STANDARD.decode(b64.trim()).ok()?;
+        let in_blob = DataBlob {
+            cb_data: u32::try_from(raw.len()).ok()?,
+            pb_data: raw.as_mut_ptr(),
+        };
+        let entropy = DataBlob {
+            cb_data: ENTROPY.len() as u32,
+            pb_data: ENTROPY.as_ptr() as *mut u8,
+        };
+        let mut out = DataBlob {
+            cb_data: 0,
+            pb_data: ptr::null_mut(),
+        };
+        let ok = unsafe {
+            CryptUnprotectData(
+                &in_blob,
+                ptr::null_mut(),
+                &entropy,
+                ptr::null_mut(),
+                ptr::null_mut(),
+                CRYPTPROTECT_UI_FORBIDDEN,
+                &mut out,
+            )
+        };
+        if ok == 0 || out.pb_data.is_null() {
+            return None;
+        }
+        let bytes = unsafe { std::slice::from_raw_parts(out.pb_data, out.cb_data as usize) }.to_vec();
+        unsafe {
+            LocalFree(out.pb_data.cast());
+        }
+        String::from_utf8(bytes).ok()
+    }
+}
+
+#[cfg(not(windows))]
+mod dpapi {
+    pub fn is_sealed(_: &str) -> bool {
+        true
+    }
+    pub fn seal(plain: &str) -> Result<String, String> {
+        Ok(plain.to_string())
+    }
+    pub fn unseal(value: &str) -> Option<String> {
+        Some(value.to_string())
+    }
+}
+
 pub fn save_config_file(settings: &Settings) -> Result<(), String> {
     let path = config_file_path();
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
             .map_err(|e| format!("Unable to create configuration folder: {e}"))?;
     }
-    let json = serde_json::to_string_pretty(settings)
+    let mut stored = settings.clone();
+    stored.password = dpapi::seal(&stored.password)?;
+    if let Some(cs) = stored.connection_string.take() {
+        stored.connection_string = Some(dpapi::seal(&cs)?);
+    }
+    let json = serde_json::to_string_pretty(&stored)
         .map_err(|e| format!("Unable to serialize configuration: {e}"))?;
     fs::write(&path, json).map_err(|e| format!("Unable to save configuration file: {e}"))?;
     Ok(())
@@ -189,7 +331,22 @@ pub fn save_config_file(settings: &Settings) -> Result<(), String> {
 pub fn load_saved_config_file() -> Option<Settings> {
     let path = config_file_path();
     let raw = fs::read_to_string(path).ok()?;
-    serde_json::from_str::<Settings>(&raw).ok()
+    let mut settings = serde_json::from_str::<Settings>(&raw).ok()?;
+    let mut needs_migration = false;
+    if !settings.password.is_empty() && !dpapi::is_sealed(&settings.password) {
+        needs_migration = true;
+    }
+    settings.password = dpapi::unseal(&settings.password)?;
+    if let Some(cs) = settings.connection_string.take() {
+        if !cs.is_empty() && !dpapi::is_sealed(&cs) {
+            needs_migration = true;
+        }
+        settings.connection_string = Some(dpapi::unseal(&cs)?);
+    }
+    if needs_migration {
+        let _ = save_config_file(&settings);
+    }
+    Some(settings)
 }
 
 #[cfg(windows)]
@@ -573,6 +730,19 @@ impl Settings {
         current: &Settings,
         soul: Option<&Settings>,
     ) -> Result<Self, String> {
+        for value in [
+            input.server.as_str(),
+            input.instance.as_deref().unwrap_or(""),
+            input.database.as_str(),
+            input.username.as_str(),
+            input.dsn.as_deref().unwrap_or(""),
+            input.connection_string.as_deref().unwrap_or(""),
+        ] {
+            if value.chars().any(|ch| matches!(ch, '\r' | '\n' | '\0')) {
+                return Err("Configuration fields cannot contain control or newline characters.".to_string());
+            }
+        }
+
         let resolved_password = if !input.password.is_empty() {
             input.password.clone()
         } else if input.use_detected_password {

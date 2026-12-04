@@ -9,7 +9,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::auth::{clear_user_cache, require_privilege, AuthUser};
-use crate::crypto::{encrypt_password, password_matches};
+use crate::crypto::{encrypt_password, hash_answer, password_matches, MAX_SECRET_LEN};
 use crate::db::SqlParam;
 use crate::error::{ApiError, ApiResult};
 use crate::routes::common::{
@@ -572,7 +572,7 @@ async fn user_detail(
         .query_one(
             "SELECT u.UserId, u.U_Name, u.GroupID, u.LibID, u.Email, u.Phone, \
              u.Mobile, u.Addr, u.City, u.Pin, u.State, u.Country, u.Comment, \
-             u.Question, u.Answer, g.GroupName FROM UserDetail u \
+             u.Question, '' AS Answer, g.GroupName FROM UserDetail u \
              LEFT JOIN SGroup g ON g.GroupId = u.GroupID WHERE u.UserId = ?",
             &[SqlParam::Int(user_id)],
         )
@@ -591,7 +591,26 @@ async fn save_user(
     if username.is_empty() {
         return Err(ApiError::bad_request("Please enter user name."));
     }
+    if body.password.trim().len() > MAX_SECRET_LEN {
+        return Err(ApiError::bad_request("Password is too long (max 128 characters)."));
+    }
     let mut conn = state.db.conn().await?;
+    if let Some(group_id) = body.group_id {
+        if group_id != 0 {
+            if let Some(grp) = conn
+                .query_one(
+                    "SELECT TOP 1 PrivilegeList FROM SGroup WHERE GroupId = ?",
+                    &[SqlParam::Int(group_id)],
+                )
+                .await?
+            {
+                let privs = text_of(grp.get("PrivilegeList").unwrap_or(&Value::Null));
+                if privs.split(':').any(|p| p.trim() == "999") {
+                    require_privilege(&user, "999")?;
+                }
+            }
+        }
+    }
     let user_id: Option<i64> = match body.user_id {
         Some(user_id) if user_id != 0 => {
             let existing = conn
@@ -601,13 +620,24 @@ async fn save_user(
                 )
                 .await?
                 .ok_or_else(|| ApiError::not_found("User does not exist."))?;
+            let existing_name = text_of(existing.get("U_Name").unwrap_or(&Value::Null));
+            if existing_name.eq_ignore_ascii_case("superuser")
+                || username.eq_ignore_ascii_case("superuser")
+            {
+                require_privilege(&user, "999")?;
+            }
             let stored = text_of(existing.get("U_Pass").unwrap_or(&Value::Null));
             let mut password = param_of(existing.get("U_Pass").unwrap_or(&Value::Null));
             if !body.password.trim().is_empty() {
-                if !password_matches(&stored, &body.password) && body.password != stored {
+                if !password_matches(&stored, &body.password) {
                     password = SqlParam::Str(encrypt_password(&body.password));
                 }
             }
+            let answer_param = if body.answer.trim().is_empty() {
+                param_of(existing.get("Answer").unwrap_or(&Value::Null))
+            } else {
+                SqlParam::Str(hash_answer(&body.answer))
+            };
             conn.execute(
                 "UPDATE UserDetail SET U_Name=?, U_Pass=?, GroupID=?, LibID=?, Question=?, \
                  Answer=?, Email=?, Phone=?, Mobile=?, Addr=?, City=?, Pin=?, State=?, \
@@ -618,7 +648,7 @@ async fn save_user(
                     int_param(body.group_id),
                     SqlParam::Str(body.lib_id),
                     SqlParam::Str(body.question),
-                    SqlParam::Str(body.answer),
+                    answer_param,
                     SqlParam::Str(body.email),
                     SqlParam::Str(body.phone),
                     SqlParam::Str(body.mobile),
@@ -649,6 +679,11 @@ async fn save_user(
             if duplicate.is_some() {
                 return Err(ApiError::bad_request("User name already exists."));
             }
+            let answer_hash = if body.answer.trim().is_empty() {
+                String::new()
+            } else {
+                hash_answer(&body.answer)
+            };
             conn.execute(
                 "INSERT INTO UserDetail (U_Pass,U_Name,Addr,City,Pin,State,Country,Phone,\
                  Extention,Mobile,Email,Comment,Question,Answer,GroupID,LibID) \
@@ -667,7 +702,7 @@ async fn save_user(
                     SqlParam::Str(body.email),
                     SqlParam::Str(body.comment),
                     SqlParam::Str(body.question),
-                    SqlParam::Str(body.answer),
+                    SqlParam::Str(answer_hash),
                     int_param(body.group_id),
                     SqlParam::Str(body.lib_id),
                 ],

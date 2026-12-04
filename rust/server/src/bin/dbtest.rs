@@ -20,7 +20,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("users={}", serde_json::to_string_pretty(&rows)?);
     let row = db
         .query_one(
-            "SELECT TOP 1 U_Name, U_Pass, Question, Answer, LEN(U_Pass) AS pass_len FROM UserDetail WHERE U_Name = @P1",
+            "SELECT TOP 1 U_Name, LEN(U_Pass) AS pass_len, CASE WHEN U_Pass LIKE 'G2$%' THEN 'modern' ELSE 'legacy' END AS pass_scheme FROM UserDetail WHERE U_Name = @P1",
             &[granthika_server::db::SqlParam::Str("SuperUser".into())],
         )
         .await?;

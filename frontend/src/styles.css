@@ -3762,3 +3762,38 @@ input[type='password']::-ms-clear {
   background: transparent;
   border-bottom: 0;
 }
+
+/* Book form round +/- button spacing away from borders/dividers */
+.book-rounds,
+.book-inline-rounds,
+.book-physical-actions {
+  gap: 4px;
+}
+.book-location {
+  padding: 12px 16px;
+}
+.book-location-top {
+  padding: 2px 0 12px;
+}
+.book-copy {
+  padding: 14px 0 10px;
+}
+.book-physical {
+  min-height: 70px;
+  padding: 16px 38px 16px 16px;
+}
+.book-physical-actions {
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+.book-contributor {
+  padding: 14px 16px;
+}
+.book-publisher-left,
+.book-publisher-right {
+  padding: 14px 16px;
+}
+.book-publisher .book-inline-rounds {
+  margin-right: -4px;
+}

@@ -1,8 +1,10 @@
 use axum::extract::State;
+use axum::http::HeaderMap;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::{json, Value};
 
+use crate::auth;
 use crate::config::{list_odbc_dsns, save_config_file, Settings, SetupInput};
 use crate::db::Db;
 use crate::error::{ApiError, ApiResult};
@@ -46,6 +48,21 @@ fn resolve_input(state: &AppState, input: &SetupInput) -> ApiResult<Settings> {
         .map_err(ApiError::bad_request)
 }
 
+async fn ensure_setup_authorized(state: &AppState, headers: &HeaderMap) -> ApiResult<()> {
+    if !state.is_configured() {
+        return Ok(());
+    }
+    if let Ok(user) = auth::authenticate(state, headers).await {
+        return auth::require_privilege(&user, "999");
+    }
+    // Allow recovery setup if the currently saved DB is unreachable (cannot log in yet).
+    if state.db.ping().await.is_err() {
+        return Ok(());
+    }
+    let user = auth::authenticate(state, headers).await?;
+    auth::require_privilege(&user, "999")
+}
+
 async fn probe_settings(settings: &Settings) -> ApiResult<(String, String, bool)> {
     let probe = Db::new_ephemeral(settings);
     let mut conn = probe.conn().await?;
@@ -86,8 +103,10 @@ async fn probe_settings(settings: &Settings) -> ApiResult<(String, String, bool)
 
 async fn test_connection(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Json(input): Json<SetupInput>,
 ) -> ApiResult<Json<Value>> {
+    ensure_setup_authorized(&state, &headers).await?;
     let settings = resolve_input(&state, &input)?;
     let (sql_version, db_name, is_soul_db) = probe_settings(&settings).await?;
 
@@ -111,8 +130,10 @@ async fn test_connection(
 
 async fn list_databases(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Json(mut input): Json<SetupInput>,
 ) -> ApiResult<Json<Value>> {
+    ensure_setup_authorized(&state, &headers).await?;
     if input.database.trim().is_empty() {
         input.database = "master".to_string();
     }
@@ -156,8 +177,10 @@ async fn list_databases(
 
 async fn save_connection(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Json(input): Json<SetupInput>,
 ) -> ApiResult<Json<Value>> {
+    ensure_setup_authorized(&state, &headers).await?;
     let settings = resolve_input(&state, &input)?;
     let (_, db_name, is_soul_db) = probe_settings(&settings).await?;
     if !is_soul_db {
