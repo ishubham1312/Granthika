@@ -14,16 +14,16 @@ use axum::Router;
 
 use crate::AppState;
 
-pub fn router() -> Router<AppState> {
+pub fn router(state: AppState) -> Router<AppState> {
     Router::new()
         .merge(auth::router())
         .merge(dashboard::router())
-        .merge(members::router())
-        .merge(catalog::router())
-        .merge(circulation::router())
-        .merge(circulation_extra::router())
-        .merge(acquisition::router())
-        .merge(serials::router())
-        .merge(admin::router())
+        .merge(members::router(state.clone()))
+        .merge(catalog::router(state.clone()))
+        .merge(circulation::router(state.clone()))
+        .merge(circulation_extra::router(state.clone()))
+        .merge(acquisition::router(state.clone()))
+        .merge(serials::router(state.clone()))
+        .merge(admin::router(state))
         .merge(setup::router())
 }

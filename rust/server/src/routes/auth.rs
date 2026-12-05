@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde_json::{json, Map, Value};
 
 use crate::auth::{self, AuthUser};
-use crate::crypto::{answer_matches, encrypt_password, is_modern_hash, password_matches, MAX_SECRET_LEN};
+use crate::crypto::{answer_matches, encrypt_password, password_matches, MAX_SECRET_LEN};
 use crate::db::{Conn, SqlParam};
 use crate::error::{ApiError, ApiResult};
 use crate::AppState;
@@ -157,12 +157,6 @@ async fn login(
         return Err(ApiError::unauthorized("Please verify user name or password."));
     };
     let stored = text(&row, "U_Pass");
-    if !is_modern_hash(&stored) {
-        auth::record_auth_failure("login", &username);
-        return Err(ApiError::unauthorized(
-            "This account uses legacy password encryption and must be reset with --set-password or Forgot password before signing in.",
-        ));
-    }
     if !password_matches(&stored, &password) {
         auth::record_auth_failure("login", &username);
         return Err(ApiError::unauthorized("Please verify user name or password."));

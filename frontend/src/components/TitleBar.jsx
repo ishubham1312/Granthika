@@ -33,17 +33,20 @@ export default function TitleBar({
 
   const handleMinimize = (e) => {
     e.stopPropagation()
+    e.currentTarget.blur()
     window.soul?.minimize?.()
   }
 
   const handleMaximize = (e) => {
     e.stopPropagation()
+    e.currentTarget.blur()
     if (isLogin) return
     window.soul?.maximize?.()
   }
 
   const handleClose = (e) => {
     e.stopPropagation()
+    e.currentTarget.blur()
     if (window.soul?.close) {
       window.soul.close()
     } else {

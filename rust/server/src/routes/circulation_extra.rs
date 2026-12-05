@@ -49,7 +49,14 @@ const MAINTENANCE_STATUSES: &[(&str, &str)] = &[
     ("WI", "Withdrawn"),
 ];
 
-pub fn router() -> Router<AppState> {
+const CIRC_EXTRA_POLICY: crate::auth::PrivilegePolicy = crate::auth::PrivilegePolicy {
+    read_ranges: &[(300, 399)],
+    read_codes: &[],
+    write_ranges: &[(300, 399)],
+    write_codes: &[],
+};
+
+pub fn router(state: AppState) -> Router<AppState> {
     Router::new()
         .route("/api/circulation/ill/requests", get(ill_requests).post(create_ill_request))
         .route("/api/circulation/ill/stats", get(ill_stats))
@@ -136,6 +143,10 @@ pub fn router() -> Router<AppState> {
             "/api/circulation/maintenance/items/status",
             post(update_maintenance_status),
         )
+        .route_layer(axum::middleware::from_fn_with_state(
+            (state, CIRC_EXTRA_POLICY),
+            crate::auth::enforce_policy,
+        ))
 }
 
 fn param_of(value: &Value) -> SqlParam {

@@ -8,11 +8,11 @@ pub const DEFAULT_PORT: u16 = 8756;
 
 fn health_ok(port: u16) -> bool {
     let address = SocketAddr::from(([127, 0, 0, 1], port));
-    let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(400)) else {
+    let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(250)) else {
         return false;
     };
-    stream.set_read_timeout(Some(Duration::from_millis(900))).ok();
-    stream.set_write_timeout(Some(Duration::from_millis(900))).ok();
+    stream.set_read_timeout(Some(Duration::from_millis(500))).ok();
+    stream.set_write_timeout(Some(Duration::from_millis(500))).ok();
     if stream
         .write_all(b"GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
         .is_err()
@@ -29,38 +29,46 @@ fn health_ok(port: u16) -> bool {
     }
 }
 
-/// Starts the embedded Granthika API on the same port the Electron build used.
-/// An already running local server is reused; if the port is taken by something
-/// else, an ephemeral loopback port is chosen instead.
+/// Starts the embedded Granthika API cleanly off the UI thread so window
+/// creation begins immediately. Reuses an already healthy server on 8756,
+/// otherwise binds 8756 (or an ephemeral loopback port).
 pub fn start() -> u16 {
-    if health_ok(DEFAULT_PORT) {
-        return DEFAULT_PORT;
-    }
-    let listener = TcpListener::bind(("127.0.0.1", DEFAULT_PORT))
-        .or_else(|_| TcpListener::bind(("127.0.0.1", 0)))
-        .expect("unable to bind the local Granthika API port");
+    let listener = match TcpListener::bind(("127.0.0.1", DEFAULT_PORT)) {
+        Ok(listener) => listener,
+        Err(_) => {
+            if health_ok(DEFAULT_PORT) {
+                return DEFAULT_PORT;
+            }
+            TcpListener::bind(("127.0.0.1", 0))
+                .expect("unable to bind the local Granthika API port")
+        }
+    };
     listener.set_nonblocking(true).ok();
     let port = listener
         .local_addr()
         .map(|address| address.port())
         .unwrap_or(DEFAULT_PORT);
-    let startup = Settings::load_startup();
-    tracing::info!(
-        server = %startup.settings.server,
-        port = startup.settings.port,
-        database = %startup.settings.database,
-        configured = startup.configured,
-        source = %startup.source,
-        "Embedded Granthika API starting"
-    );
-    let configured = startup.configured;
-    let state = AppState::from_startup(startup);
-    let warm_db = state.db.clone();
-    let app = api_router(state);
+
     std::thread::Builder::new()
         .name("granthika-api".to_string())
         .spawn(move || {
+            let startup = Settings::load_startup();
+            tracing::info!(
+                server = %startup.settings.server,
+                port = startup.settings.port,
+                database = %startup.settings.database,
+                configured = startup.configured,
+                source = %startup.source,
+                "Embedded Granthika API starting"
+            );
+            let configured = startup.configured;
+            let state = AppState::from_startup(startup);
+            let warm_db = state.db.clone();
+            let app = api_router(state);
+
             let runtime = tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .max_blocking_threads(4)
                 .enable_all()
                 .build()
                 .expect("unable to start the Granthika async runtime");

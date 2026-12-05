@@ -192,6 +192,46 @@ fn soul_quit(app: tauri::AppHandle) {
     app.exit(0);
 }
 
+fn apply_low_memory_hint(window: &WebviewWindow) {
+    #[cfg(windows)]
+    {
+        let _ = window.with_webview(|platform| {
+            use webview2_com::Microsoft::Web::WebView2::Win32::{
+                ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+            };
+            use windows_core::Interface;
+            unsafe {
+                if let Ok(core) = platform.controller().CoreWebView2() {
+                    if let Ok(wv19) = core.cast::<ICoreWebView2_19>() {
+                        let _ = wv19.SetMemoryUsageTargetLevel(
+                            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+                        );
+                    }
+                }
+            }
+        });
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+}
+
+const WEBVIEW2_LEAN_ARGS: &str = concat!(
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,",
+    "Translate,OptimizationHints,MediaRouter,PaintHolding,",
+    "SpareRendererForSitePerProcess,CalculateNativeWinOcclusion ",
+    "--in-process-gpu ",
+    "--renderer-process-limit=1 ",
+    "--disable-extensions ",
+    "--disable-background-networking ",
+    "--disable-sync ",
+    "--no-pings ",
+    "--disable-default-apps ",
+    "--disable-gpu-shader-disk-cache ",
+    "--disk-cache-size=1048576 ",
+    "--media-cache-size=1 ",
+    "--js-flags=--max-old-space-size=48"
+);
+
 fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -236,8 +276,10 @@ fn main() {
             .decorations(false)
             .shadow(false)
             .center()
+            .additional_browser_args(WEBVIEW2_LEAN_ARGS)
             .initialization_script(&script)
             .build()?;
+            apply_low_memory_hint(&window);
             window.set_focus().ok();
             Ok(())
         })

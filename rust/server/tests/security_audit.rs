@@ -7,8 +7,8 @@ use sha2::Sha256;
 use tower::ServiceExt;
 
 use granthika_server::auth::{
-    check_rate_limit, clear_auth_failures, make_token, read_token, record_auth_failure,
-    require_privilege, revoke_token,
+    check_rate_limit, clear_auth_failures, has_any_range, make_token, read_token,
+    record_auth_failure, require_any_range, require_privilege, revoke_token,
 };
 use granthika_server::config::{
     config_file_path, load_saved_config_file, save_config_file, ConnectionMode, EncryptMode,
@@ -62,7 +62,7 @@ fn forge_legacy_soul_token(username: &str, secret: &[u8]) -> String {
 
 #[test]
 fn attack_no_hardcoded_secrets_or_legacy_passphrase_in_binaries_or_crypto() {
-    // Attempt verifying against legacy static key encryption must always fail.
+    // Plaintext / garbage ciphertexts must never match.
     assert!(!password_matches("Pas5pr@se", "Pas5pr@se"));
     assert!(!password_matches("v3f+0G0t1A==", "Admin"));
     assert!(!is_modern_hash("v3f+0G0t1A=="));
@@ -132,9 +132,28 @@ fn attack_privilege_escalation_blocked() {
     assert!(require_privilege(&low_user, "900").is_err());
     assert!(require_privilege(&low_user, "999").is_err());
 
+    // Catalogue-only user must ONLY access Catalogue (200-299), never Acquisition/Circulation/Serials/Admin.
+    let catalogue_only = json!({"U_Name": "cataloguer", "Privileges": ["200", "201", "210", "230"]});
+    assert!(has_any_range(&catalogue_only, &[(200, 299), (930, 936)], &[]));
+    assert!(require_any_range(&catalogue_only, &[(100, 199)], &["920", "961", "962", "990"]).is_err());
+    assert!(require_any_range(&catalogue_only, &[(300, 399)], &[]).is_err());
+    assert!(require_any_range(&catalogue_only, &[(300, 399), (940, 943)], &[]).is_err());
+    assert!(require_any_range(&catalogue_only, &[(400, 499), (950, 954)], &["992"]).is_err());
+    assert!(require_any_range(&catalogue_only, &[(900, 999)], &[]).is_err());
+
+    // OPAC-only empty privileges cannot access any staff management module.
+    let opac_user = json!({"U_Name": "opac", "Privileges": []});
+    assert!(require_any_range(&opac_user, &[(100, 199)], &[]).is_err());
+    assert!(require_any_range(&opac_user, &[(200, 299)], &[]).is_err());
+    assert!(require_any_range(&opac_user, &[(300, 399)], &[]).is_err());
+    assert!(require_any_range(&opac_user, &[(400, 499)], &[]).is_err());
+    assert!(require_any_range(&opac_user, &[(900, 999)], &[]).is_err());
+
     let super_user = json!({"U_Name": "SuperUser", "Privileges": ["999"]});
     assert!(require_privilege(&super_user, "900").is_ok());
     assert!(require_privilege(&super_user, "999").is_ok());
+    assert!(require_any_range(&super_user, &[(100, 199)], &[]).is_ok());
+    assert!(require_any_range(&super_user, &[(300, 399)], &[]).is_ok());
 }
 
 #[test]

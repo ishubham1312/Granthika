@@ -3797,3 +3797,10 @@ input[type='password']::-ms-clear {
 .book-publisher .book-inline-rounds {
   margin-right: -4px;
 }
+
+/* Never show persistent focus outline on window minimize/maximize/close chrome buttons */
+.titlebar-btn:focus,
+.titlebar-btn:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}

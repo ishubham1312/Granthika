@@ -86,6 +86,31 @@ const MODULES = {
   },
 }
 
+const MODULE_RANGES = {
+  acquisition: [100, 199],
+  catalogue: [200, 299],
+  circulation: [300, 399],
+  serials: [400, 499],
+  administration: [900, 999],
+}
+
+export function canAccessModule(user, moduleKey) {
+  if (moduleKey === 'opac') return true
+  const range = MODULE_RANGES[moduleKey]
+  if (!range) return false
+  const privs = (user?.Privileges || []).map(String)
+  if (privs.includes('999')) return true
+  return privs.some((code) => {
+    const n = Number(code)
+    return Number.isInteger(n) && n >= range[0] && n <= range[1]
+  })
+}
+
+export function hasPrivilegeCode(user, code) {
+  const privs = (user?.Privileges || []).map(String)
+  return privs.includes('999') || privs.includes(String(code))
+}
+
 function ModuleLoading() {
   return (
     <Box className="app-module-loading">
@@ -319,29 +344,37 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
     if (!isMobile) setMobileOpen(false)
   }, [isMobile])
 
-  const openModule = useCallback((key) => {
-    setMobileOpen(false)
-    const module = MODULES[key]
-    if (!module) return
-    const id = `mod:${key}`
-    setTabs((current) =>
-      current.some((tab) => tab.id === id)
-        ? current
-        : [...current, { id, kind: 'module', module: key, title: module.title }],
-    )
-    setActive(id)
-  }, [])
+  const openModule = useCallback(
+    (key) => {
+      setMobileOpen(false)
+      if (!canAccessModule(user, key)) return
+      const module = MODULES[key]
+      if (!module) return
+      const id = `mod:${key}`
+      setTabs((current) =>
+        current.some((tab) => tab.id === id)
+          ? current
+          : [...current, { id, kind: 'module', module: key, title: module.title }],
+      )
+      setActive(id)
+    },
+    [user],
+  )
 
-  const openForm = useCallback((form) => {
-    setMobileOpen(false)
-    const id = `form:${form.path || form.title}`
-    setTabs((current) =>
-      current.some((tab) => tab.id === id)
-        ? current
-        : [...current, { id, kind: 'form', title: form.title, path: form.path, privilege: form.privilege }],
-    )
-    setActive(id)
-  }, [])
+  const openForm = useCallback(
+    (form) => {
+      setMobileOpen(false)
+      if (form?.privilege && !hasPrivilegeCode(user, form.privilege)) return
+      const id = `form:${form.path || form.title}`
+      setTabs((current) =>
+        current.some((tab) => tab.id === id)
+          ? current
+          : [...current, { id, kind: 'form', title: form.title, path: form.path, privilege: form.privilege }],
+      )
+      setActive(id)
+    },
+    [user],
+  )
 
   const closeTab = (id) => {
     const index = tabs.findIndex((tab) => tab.id === id)
@@ -460,7 +493,7 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
             onClick={goHome}
           />
           {Object.entries(MODULES)
-            .filter(([key]) => key !== 'administration')
+            .filter(([key]) => key !== 'administration' && canAccessModule(user, key))
             .map(([key, module]) => (
               <NavItem
                 key={key}
@@ -473,15 +506,19 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
               />
             ))}
 
-          <div className="sidebar-section-label sidebar-section-gap">Account</div>
-          <NavItem
-            active={activeTab?.kind === 'module' && activeTab.module === 'administration'}
-            collapsed={collapsed}
-            color="#2563EB"
-            icon={MODULES.administration.Icon}
-            label={MODULES.administration.title}
-            onClick={() => openModule('administration')}
-          />
+          {canAccessModule(user, 'administration') ? (
+            <>
+              <div className="sidebar-section-label sidebar-section-gap">Account</div>
+              <NavItem
+                active={activeTab?.kind === 'module' && activeTab.module === 'administration'}
+                collapsed={collapsed}
+                color="#2563EB"
+                icon={MODULES.administration.Icon}
+                label={MODULES.administration.title}
+                onClick={() => openModule('administration')}
+              />
+            </>
+          ) : null}
         </nav>
 
         <div className="sidebar-footer">
@@ -529,22 +566,22 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
               {tabs.map((tab) => (
                 <div key={tab.id} className={`app-view${tab.id === active ? ' is-active' : ''}`} hidden={tab.id !== active}>
                   <ErrorBoundary>
-                    {tab.kind === 'module' && tab.module === 'circulation' ? (
+                    {tab.kind === 'module' && tab.module === 'circulation' && canAccessModule(user, 'circulation') ? (
                       <Circulation user={user} onOpenForm={openForm} />
                     ) : null}
-                    {tab.kind === 'module' && tab.module === 'catalogue' ? (
+                    {tab.kind === 'module' && tab.module === 'catalogue' && canAccessModule(user, 'catalogue') ? (
                       <Catalog user={user} onOpenForm={openForm} />
                     ) : null}
-                    {tab.kind === 'module' && tab.module === 'acquisition' ? (
+                    {tab.kind === 'module' && tab.module === 'acquisition' && canAccessModule(user, 'acquisition') ? (
                       <Acquisition user={user} onOpenForm={openForm} />
                     ) : null}
-                    {tab.kind === 'module' && tab.module === 'serials' ? (
+                    {tab.kind === 'module' && tab.module === 'serials' && canAccessModule(user, 'serials') ? (
                       <Serials user={user} onOpenForm={openForm} />
                     ) : null}
                     {tab.kind === 'module' && tab.module === 'opac' ? (
                       <OPAC user={user} />
                     ) : null}
-                    {tab.kind === 'module' && tab.module === 'administration' ? (
+                    {tab.kind === 'module' && tab.module === 'administration' && canAccessModule(user, 'administration') ? (
                       <Administration user={user} onOpenForm={openForm} onLibraryChange={onLibraryChange} />
                     ) : null}
                     {tab.kind === 'form' ? <Placeholder title={tab.title} path={tab.path} /> : null}

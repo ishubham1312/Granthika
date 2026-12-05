@@ -97,12 +97,41 @@ const DATE_MEMBER_FIELDS: &[&str] = &[
     "rcpt_no2_dt",
 ];
 
-pub fn router() -> Router<AppState> {
-    Router::new()
+const MEMBERS_POLICY: crate::auth::PrivilegePolicy = crate::auth::PrivilegePolicy {
+    read_ranges: &[(300, 399), (940, 943), (960, 968)],
+    read_codes: &["991", "993"],
+    write_ranges: &[(300, 305), (940, 943)],
+    write_codes: &[],
+};
+
+const MEMBER_DETAIL_POLICY: crate::auth::PrivilegePolicy = crate::auth::PrivilegePolicy {
+    read_ranges: &[(300, 399), (940, 943)],
+    read_codes: &[],
+    write_ranges: &[(300, 305), (940, 943)],
+    write_codes: &[],
+};
+
+pub fn router(state: AppState) -> Router<AppState> {
+    let list_routes = Router::new()
         .route("/api/members/masters", get(masters))
         .route("/api/members/search", get(search))
         .route("/api/members", post(create_member))
-        .route("/api/members/{code}", get(detail).put(update_member).delete(delete_member))
+        .route_layer(axum::middleware::from_fn_with_state(
+            (state.clone(), MEMBERS_POLICY),
+            crate::auth::enforce_policy,
+        ));
+
+    let detail_routes = Router::new()
+        .route(
+            "/api/members/{code}",
+            get(detail).put(update_member).delete(delete_member),
+        )
+        .route_layer(axum::middleware::from_fn_with_state(
+            (state, MEMBER_DETAIL_POLICY),
+            crate::auth::enforce_policy,
+        ));
+
+    list_routes.merge(detail_routes)
 }
 
 fn member_name(row: &Value) -> String {
@@ -571,9 +600,10 @@ async fn update_member(
 
 async fn delete_member(
     State(state): State<AppState>,
-    AuthUser(_user): AuthUser,
+    AuthUser(user): AuthUser,
     Path(code): Path<String>,
 ) -> ApiResult<Json<Value>> {
+    crate::auth::require_privilege(&user, "302")?;
     let code = code.trim().to_string();
     let mut conn = state.db.conn().await?;
     let row = conn

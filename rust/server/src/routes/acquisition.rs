@@ -94,7 +94,14 @@ const REQUEST_FIELDS: &str = "
     s.a_status_dscr
 ";
 
-pub fn router() -> Router<AppState> {
+const ACQ_POLICY: crate::auth::PrivilegePolicy = crate::auth::PrivilegePolicy {
+    read_ranges: &[(100, 199)],
+    read_codes: &["920", "961", "962", "990"],
+    write_ranges: &[(100, 199)],
+    write_codes: &["920", "961"],
+};
+
+pub fn router(state: AppState) -> Router<AppState> {
     Router::new()
         .route("/api/acquisition/requests", get(requests).post(create_request))
         .route(
@@ -114,6 +121,10 @@ pub fn router() -> Router<AppState> {
         .route("/api/acquisition/invoices", get(invoices).post(create_invoice))
         .route("/api/acquisition/payments", post(create_payment))
         .route("/api/acquisition/stats", get(stats))
+        .route_layer(axum::middleware::from_fn_with_state(
+            (state, ACQ_POLICY),
+            crate::auth::enforce_policy,
+        ))
 }
 
 fn param_of(value: &Value) -> SqlParam {

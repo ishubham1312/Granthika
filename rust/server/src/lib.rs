@@ -68,7 +68,7 @@ pub fn api_router(state: AppState) -> Router {
 
     Router::new()
         .route("/api/health", get(health))
-        .merge(routes::router())
+        .merge(routes::router(state.clone()))
         .layer(middleware::from_fn_with_state(
             state.clone(),
             invalidate_cache,

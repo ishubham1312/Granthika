@@ -11,6 +11,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined'
 import ArrowOutwardOutlinedIcon from '@mui/icons-material/ArrowOutwardOutlined'
 import { api } from '../api'
 import { formatNumber } from '../utils'
+import { canAccessModule } from './Shell'
 
 const PERIODS = [
   { value: 'today', label: 'Today' },
@@ -133,14 +134,16 @@ export default function Dashboard({ user, library, onOpenModule }) {
             </span>
           </div>
 
-          <button
-            type="button"
-            className="sh-btn-primary"
-            onClick={() => onOpenModule?.('circulation')}
-          >
-            <AddOutlinedIcon sx={{ fontSize: 16 }} />
-            <span>Quick Issue</span>
-          </button>
+          {canAccessModule(user, 'circulation') ? (
+            <button
+              type="button"
+              className="sh-btn-primary"
+              onClick={() => onOpenModule?.('circulation')}
+            >
+              <AddOutlinedIcon sx={{ fontSize: 16 }} />
+              <span>Quick Issue</span>
+            </button>
+          ) : null}
         </div>
       </header>
 
@@ -263,27 +266,33 @@ export default function Dashboard({ user, library, onOpenModule }) {
             </div>
 
             <div className="sh-circ-actions-row">
-              <button
-                type="button"
-                className="sh-btn-subtle"
-                onClick={() => onOpenModule?.('circulation')}
-              >
-                Issue / Return Desk
-              </button>
-              <button
-                type="button"
-                className="sh-btn-subtle"
-                onClick={() => onOpenModule?.('catalogue')}
-              >
-                Catalogue Register
-              </button>
-              <button
-                type="button"
-                className="sh-btn-subtle"
-                onClick={() => onOpenModule?.('members')}
-              >
-                New Member
-              </button>
+              {canAccessModule(user, 'circulation') ? (
+                <button
+                  type="button"
+                  className="sh-btn-subtle"
+                  onClick={() => onOpenModule?.('circulation')}
+                >
+                  Issue / Return Desk
+                </button>
+              ) : null}
+              {canAccessModule(user, 'catalogue') ? (
+                <button
+                  type="button"
+                  className="sh-btn-subtle"
+                  onClick={() => onOpenModule?.('catalogue')}
+                >
+                  Catalogue Register
+                </button>
+              ) : null}
+              {canAccessModule(user, 'circulation') ? (
+                <button
+                  type="button"
+                  className="sh-btn-subtle"
+                  onClick={() => onOpenModule?.('circulation')}
+                >
+                  New Member
+                </button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -296,13 +305,15 @@ export default function Dashboard({ user, library, onOpenModule }) {
                 <h2 className="sh-card-title">Last Accessions</h2>
                 <p className="sh-card-sub">Recently registered items</p>
               </div>
-              <button
-                type="button"
-                className="sh-btn-subtle"
-                onClick={() => onOpenModule?.('catalogue')}
-              >
-                Catalogue
-              </button>
+              {canAccessModule(user, 'catalogue') ? (
+                <button
+                  type="button"
+                  className="sh-btn-subtle"
+                  onClick={() => onOpenModule?.('catalogue')}
+                >
+                  Catalogue
+                </button>
+              ) : null}
             </div>
 
             <div className="sh-compact-accessions-list">

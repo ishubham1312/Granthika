@@ -2,9 +2,11 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use axum::extract::FromRequestParts;
+use axum::extract::{FromRequestParts, Request, State};
 use axum::http::request::Parts;
-use axum::http::HeaderMap;
+use axum::http::{HeaderMap, Method};
+use axum::middleware::Next;
+use axum::response::Response;
 use base64::Engine;
 use hmac::{Hmac, Mac};
 use once_cell::sync::{Lazy, OnceCell};
@@ -278,9 +280,8 @@ pub async fn authenticate(state: &AppState, headers: &HeaderMap) -> ApiResult<Va
         .ok_or_else(|| ApiError::unauthorized("User no longer exists."))
 }
 
-pub fn require_privilege(user: &Value, code: &str) -> ApiResult<()> {
-    let allowed = user
-        .get("Privileges")
+pub fn has_privilege(user: &Value, code: &str) -> bool {
+    user.get("Privileges")
         .and_then(Value::as_array)
         .map(|items| {
             items.iter().any(|item| {
@@ -289,14 +290,85 @@ pub fn require_privilege(user: &Value, code: &str) -> ApiResult<()> {
                     .unwrap_or(false)
             })
         })
-        .unwrap_or(false);
-    if allowed {
+        .unwrap_or(false)
+}
+
+pub fn has_any_range(user: &Value, ranges: &[(u32, u32)], extra_codes: &[&str]) -> bool {
+    let Some(items) = user.get("Privileges").and_then(Value::as_array) else {
+        return false;
+    };
+    items.iter().any(|item| {
+        let Some(code) = item.as_str().map(str::trim) else {
+            return false;
+        };
+        if code == "999" || extra_codes.contains(&code) {
+            return true;
+        }
+        if let Ok(num) = code.parse::<u32>() {
+            ranges.iter().any(|(lo, hi)| num >= *lo && num <= *hi)
+        } else {
+            false
+        }
+    })
+}
+
+pub fn require_privilege(user: &Value, code: &str) -> ApiResult<()> {
+    if has_privilege(user, code) {
         Ok(())
     } else {
         Err(ApiError::forbidden(
             "You do not have permission for this operation.",
         ))
     }
+}
+
+pub fn require_any_privilege(user: &Value, codes: &[&str]) -> ApiResult<()> {
+    if has_any_range(user, &[], codes) {
+        Ok(())
+    } else {
+        Err(ApiError::forbidden(
+            "You do not have permission for this operation.",
+        ))
+    }
+}
+
+pub fn require_any_range(
+    user: &Value,
+    ranges: &[(u32, u32)],
+    extra_codes: &[&str],
+) -> ApiResult<()> {
+    if has_any_range(user, ranges, extra_codes) {
+        Ok(())
+    } else {
+        Err(ApiError::forbidden(
+            "You do not have permission to access this module.",
+        ))
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct PrivilegePolicy {
+    pub read_ranges: &'static [(u32, u32)],
+    pub read_codes: &'static [&'static str],
+    pub write_ranges: &'static [(u32, u32)],
+    pub write_codes: &'static [&'static str],
+}
+
+pub async fn enforce_policy(
+    State((state, policy)): State<(AppState, PrivilegePolicy)>,
+    request: Request,
+    next: Next,
+) -> Result<Response, ApiError> {
+    if request.method() == Method::OPTIONS {
+        return Ok(next.run(request).await);
+    }
+    let user = authenticate(&state, request.headers()).await?;
+    if matches!(*request.method(), Method::GET | Method::HEAD) {
+        require_any_range(&user, policy.read_ranges, policy.read_codes)?;
+    } else {
+        require_any_range(&user, policy.write_ranges, policy.write_codes)?;
+    }
+    Ok(next.run(request).await)
 }
 
 pub struct AuthUser(pub Value);

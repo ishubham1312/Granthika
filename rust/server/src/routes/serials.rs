@@ -149,7 +149,14 @@ const ITEM_EDIT: &[(&str, &str)] = &[
 ];
 const ITEM_DATES: &[&str] = &["s_st_dt", "s_en_dt", "s_cancel_dt"];
 
-pub fn router() -> Router<AppState> {
+const SERIALS_POLICY: crate::auth::PrivilegePolicy = crate::auth::PrivilegePolicy {
+    read_ranges: &[(400, 499), (950, 954)],
+    read_codes: &["992"],
+    write_ranges: &[(400, 499)],
+    write_codes: &[],
+};
+
+pub fn router(state: AppState) -> Router<AppState> {
     Router::new()
         .route("/api/serials/titles", get(titles).post(create_title))
         .route(
@@ -205,6 +212,10 @@ pub fn router() -> Router<AppState> {
         .route("/api/serials/suppliers", get(suppliers))
         .route("/api/serials/frequencies", get(frequencies))
         .route("/api/serials/stats", get(stats))
+        .route_layer(axum::middleware::from_fn_with_state(
+            (state, SERIALS_POLICY),
+            crate::auth::enforce_policy,
+        ))
 }
 
 fn param_of(value: &Value) -> SqlParam {

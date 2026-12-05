@@ -22,7 +22,14 @@ const AUTHOR_SQL: &str = "(SELECT TOP 1 b.FValue FROM Biblidetails b \
      WHERE b.RecID = l.RecID AND b.Tag IN ('100','110','111','130') \
      AND b.SbFld = 'a' ORDER BY b.Tag)";
 
-pub fn router() -> Router<AppState> {
+const CIRC_POLICY: crate::auth::PrivilegePolicy = crate::auth::PrivilegePolicy {
+    read_ranges: &[(300, 399)],
+    read_codes: &[],
+    write_ranges: &[(300, 399)],
+    write_codes: &[],
+};
+
+pub fn router(state: AppState) -> Router<AppState> {
     Router::new()
         .route("/api/circulation/item/{acc_no}", get(item))
         .route("/api/circulation/member/{code}", get(member))
@@ -33,6 +40,10 @@ pub fn router() -> Router<AppState> {
         .route("/api/circulation/issued", get(issued))
         .route("/api/circulation/overdue", get(overdue))
         .route("/api/circulation/dues/{mem_cd}", get(dues))
+        .route_layer(axum::middleware::from_fn_with_state(
+            (state, CIRC_POLICY),
+            crate::auth::enforce_policy,
+        ))
 }
 
 fn value_key(value: &Value) -> String {

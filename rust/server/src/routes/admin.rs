@@ -347,7 +347,14 @@ const MASTER_DEFS: &[MasterDef] = &[
 
 const RESET_STATUSES: &str = "'IS','IR','ON','OP','GR','IL'";
 
-pub fn router() -> Router<AppState> {
+const ADMIN_POLICY: crate::auth::PrivilegePolicy = crate::auth::PrivilegePolicy {
+    read_ranges: &[(900, 999)],
+    read_codes: &[],
+    write_ranges: &[(900, 999)],
+    write_codes: &[],
+};
+
+pub fn router(state: AppState) -> Router<AppState> {
     Router::new()
         .route("/api/admin/users", get(users).post(save_user))
         .route("/api/admin/users/{user_id}", get(user_detail).delete(delete_user))
@@ -381,6 +388,10 @@ pub fn router() -> Router<AppState> {
             "/api/admin/reset/member/{code}",
             get(member_reset_preview).post(member_reset),
         )
+        .route_layer(axum::middleware::from_fn_with_state(
+            (state, ADMIN_POLICY),
+            crate::auth::enforce_policy,
+        ))
 }
 
 fn param_of(value: &Value) -> SqlParam {

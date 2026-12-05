@@ -26,14 +26,24 @@ const PUBLISHER_SQL: &str = "(SELECT TOP 1 b.FValue FROM Biblidetails b \
      WHERE b.RecID = l.RecID AND b.Tag = '260' AND b.SbFld IN ('b','a') \
      ORDER BY b.SbFld)";
 
-pub fn router() -> Router<AppState> {
-    Router::new()
+const CATALOG_POLICY: crate::auth::PrivilegePolicy = crate::auth::PrivilegePolicy {
+    read_ranges: &[(200, 299), (930, 936)],
+    read_codes: &[],
+    write_ranges: &[(200, 299), (930, 936)],
+    write_codes: &[],
+};
+
+pub fn router(state: AppState) -> Router<AppState> {
+    let opac_routes = Router::new()
         .route("/api/catalog/search", get(search))
-        .route("/api/catalog/record", post(create_record))
         .route(
             "/api/catalog/record/{rec_id}",
             get(record).put(update_record).delete(delete_record),
         )
+        .route("/api/catalog/masters", get(masters));
+
+    let catalog_protected = Router::new()
+        .route("/api/catalog/record", post(create_record))
         .route("/api/catalog/lookup/{reference}", get(lookup))
         .route("/api/catalog/accession", post(create_accession))
         .route(
@@ -41,7 +51,6 @@ pub fn router() -> Router<AppState> {
             get(accession).put(update_accession).delete(delete_accession),
         )
         .route("/api/catalog/accession-register", get(accession_register))
-        .route("/api/catalog/masters", get(masters))
         .route(
             "/api/catalog/data-operation/templates",
             get(data_operation_templates),
@@ -56,6 +65,12 @@ pub fn router() -> Router<AppState> {
         .route("/api/catalog/bulk-replace", post(bulk_replace))
         .route("/api/catalog/export", get(export_records))
         .route("/api/catalog/import", post(import_records))
+        .route_layer(axum::middleware::from_fn_with_state(
+            (state, CATALOG_POLICY),
+            crate::auth::enforce_policy,
+        ));
+
+    opac_routes.merge(catalog_protected)
 }
 
 fn like(value: &str, prefix: bool) -> String {
@@ -1349,10 +1364,11 @@ async fn create_record(
 
 async fn update_record(
     State(state): State<AppState>,
-    AuthUser(_user): AuthUser,
+    AuthUser(user): AuthUser,
     Path(rec_id): Path<i64>,
     Json(payload): Json<Value>,
 ) -> ApiResult<Json<Value>> {
+    crate::auth::require_any_range(&user, &[(200, 299), (930, 936)], &[])?;
     let mut conn = state.db.conn().await?;
     let exists = int_of(
         &conn
@@ -1387,9 +1403,10 @@ async fn update_record(
 
 async fn delete_record(
     State(state): State<AppState>,
-    AuthUser(_user): AuthUser,
+    AuthUser(user): AuthUser,
     Path(rec_id): Path<i64>,
 ) -> ApiResult<Json<Value>> {
+    crate::auth::require_any_range(&user, &[(200, 299)], &["936"])?;
     let mut conn = state.db.conn().await?;
     let copies = int_of(
         &conn
