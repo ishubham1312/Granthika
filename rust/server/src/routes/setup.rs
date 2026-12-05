@@ -19,10 +19,29 @@ pub fn router() -> Router<AppState> {
         .route("/api/setup/save", post(save_connection))
 }
 
-async fn setup_status(State(state): State<AppState>) -> ApiResult<Json<Value>> {
+async fn setup_status(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<Json<Value>> {
+    let configured = state.is_configured();
+    let is_admin = match auth::authenticate(&state, &headers).await {
+        Ok(user) => auth::require_privilege(&user, "999").is_ok(),
+        Err(_) => false,
+    };
+
+    // Once configured, never expose server IP, username, DSNs, or registry defaults
+    // to unauthenticated callers.
+    if configured && !is_admin {
+        return Ok(Json(json!({
+            "configured": true,
+            "source": "saved",
+            "config": Value::Null,
+            "soulDetected": { "found": false },
+            "dsns": [],
+        })));
+    }
+
     let settings = state.current_settings();
     let dsns = list_odbc_dsns();
-    let soul_detected = match &state.soul_defaults {
+    let soul_guard = state.current_soul_defaults();
+    let soul_detected = match &soul_guard {
         Some(soul) => {
             let mut val = serde_json::to_value(soul.to_public()).unwrap_or(Value::Null);
             if let Value::Object(ref mut map) = val {
@@ -34,7 +53,7 @@ async fn setup_status(State(state): State<AppState>) -> ApiResult<Json<Value>> {
     };
 
     Ok(Json(json!({
-        "configured": state.is_configured(),
+        "configured": configured,
         "source": state.current_source(),
         "config": settings.to_public(),
         "soulDetected": soul_detected,
@@ -44,7 +63,8 @@ async fn setup_status(State(state): State<AppState>) -> ApiResult<Json<Value>> {
 
 fn resolve_input(state: &AppState, input: &SetupInput) -> ApiResult<Settings> {
     let current = state.current_settings();
-    Settings::from_setup_input(input, &current, state.soul_defaults.as_ref())
+    let soul = state.current_soul_defaults();
+    Settings::from_setup_input(input, &current, soul.as_ref())
         .map_err(ApiError::bad_request)
 }
 

@@ -1,4 +1,4 @@
-use axum::body::Body;
+use axum::body::{to_bytes, Body};
 use axum::http::{header, Method, Request, StatusCode};
 use base64::Engine;
 use hmac::{Hmac, Mac};
@@ -238,11 +238,17 @@ fn attack_dpapi_seals_credentials_on_disk() {
     let on_disk = std::fs::read_to_string(config_file_path()).unwrap();
     assert!(!on_disk.contains(secret_pw), "plaintext SQL password leaked to disk");
     assert!(!on_disk.contains("CsSecret!88"), "plaintext CS password leaked to disk");
-    assert!(on_disk.contains("dpapi:"), "DPAPI seal marker missing on disk");
+    assert!(!on_disk.contains("10.1.1.1"), "plaintext server IP leaked to disk");
+    assert!(!on_disk.contains("SOUL30New1"), "plaintext database name leaked to disk");
+    assert!(!on_disk.contains("connection_string"), "raw connection string key leaked to disk");
+    assert!(on_disk.contains("dpapi-v2"), "DPAPI v2 full-envelope marker missing on disk");
 
     let loaded = load_saved_config_file().expect("must unseal DPAPI config");
+    assert_eq!(loaded.server, "10.1.1.1");
+    assert_eq!(loaded.database, "SOUL30New1");
+    assert_eq!(loaded.username, "sa");
     assert_eq!(loaded.password, secret_pw);
-    assert_eq!(loaded.connection_string.as_deref(), Some(secret_cs));
+    assert!(loaded.connection_string.is_none(), "raw connection string must not be retained");
 
     if let Some(prev) = prev_appdata {
         std::env::set_var("APPDATA", prev);
@@ -256,7 +262,24 @@ fn attack_dpapi_seals_credentials_on_disk() {
 async fn attack_http_endpoints_unauthenticated_forged_cors_and_headers() {
     let app = api_router(test_state(true));
 
-    // 1. Protected routes reject unauthenticated & forged requests
+    // 1. Protected routes AND configured setup/status redact/reject unauthenticated callers
+    let setup_res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/setup/status")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(setup_res.status(), StatusCode::OK);
+    let setup_bytes = to_bytes(setup_res.into_body(), 64 * 1024).await.unwrap();
+    let setup_json: serde_json::Value = serde_json::from_slice(&setup_bytes).unwrap();
+    assert_eq!(setup_json["configured"], serde_json::Value::Bool(true));
+    assert!(setup_json["config"].is_null(), "/api/setup/status must not leak DB config unauthenticated");
+    assert_eq!(setup_json["dsns"], serde_json::json!([]), "/api/setup/status must not leak ODBC DSNs unauthenticated");
+
     for path in [
         "/api/dashboard",
         "/api/admin/users",

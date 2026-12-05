@@ -13,7 +13,7 @@ pub struct AppState {
     pub settings: Arc<RwLock<Settings>>,
     pub configured: Arc<AtomicBool>,
     pub source: Arc<RwLock<String>>,
-    pub soul_defaults: Option<Settings>,
+    pub soul_defaults: Arc<RwLock<Option<Settings>>>,
 }
 
 impl AppState {
@@ -25,7 +25,7 @@ impl AppState {
             settings: Arc::new(RwLock::new(settings)),
             configured: Arc::new(AtomicBool::new(true)),
             source: Arc::new(RwLock::new("direct".to_string())),
-            soul_defaults: None,
+            soul_defaults: Arc::new(RwLock::new(None)),
         }
     }
 
@@ -37,12 +37,16 @@ impl AppState {
             settings: Arc::new(RwLock::new(startup.settings)),
             configured: Arc::new(AtomicBool::new(startup.configured)),
             source: Arc::new(RwLock::new(startup.source)),
-            soul_defaults: startup.soul_detected,
+            soul_defaults: Arc::new(RwLock::new(startup.soul_detected)),
         }
     }
 
     pub fn current_settings(&self) -> Settings {
         self.settings.read().unwrap().clone()
+    }
+
+    pub fn current_soul_defaults(&self) -> Option<Settings> {
+        self.soul_defaults.read().unwrap().clone()
     }
 
     pub fn is_configured(&self) -> bool {
@@ -57,6 +61,8 @@ impl AppState {
         self.db.reconfigure(&next);
         *self.settings.write().unwrap() = next;
         *self.source.write().unwrap() = source.to_string();
+        // Zeroize and drop legacy registry defaults once configured.
+        *self.soul_defaults.write().unwrap() = None;
         self.configured.store(true, Ordering::SeqCst);
         self.cache.clear();
         auth::clear_user_cache(None);

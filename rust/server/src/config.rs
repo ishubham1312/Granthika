@@ -4,6 +4,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
+use zeroize::{Zeroize, Zeroizing};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
@@ -46,6 +47,30 @@ pub struct Settings {
     pub trust_cert: bool,
 }
 
+impl Zeroize for Settings {
+    fn zeroize(&mut self) {
+        self.server.zeroize();
+        if let Some(inst) = self.instance.as_mut() {
+            inst.zeroize();
+        }
+        self.database.zeroize();
+        self.username.zeroize();
+        self.password.zeroize();
+        if let Some(dsn) = self.dsn.as_mut() {
+            dsn.zeroize();
+        }
+        if let Some(cs) = self.connection_string.as_mut() {
+            cs.zeroize();
+        }
+    }
+}
+
+impl Drop for Settings {
+    fn drop(&mut self) {
+        self.zeroize();
+    }
+}
+
 fn default_true() -> bool {
     true
 }
@@ -82,10 +107,7 @@ impl Settings {
             username: self.username.clone(),
             has_password: !self.password.is_empty(),
             dsn: self.dsn.clone(),
-            connection_string_masked: self
-                .connection_string
-                .as_deref()
-                .map(mask_connection_string),
+            connection_string_masked: None,
             encrypt: self.encrypt,
             trust_cert: self.trust_cert,
         }
@@ -142,22 +164,6 @@ pub struct StartupSettings {
     pub soul_detected: Option<Settings>,
 }
 
-fn mask_connection_string(cs: &str) -> String {
-    cs.split(';')
-        .filter(|part| !part.trim().is_empty())
-        .map(|part| {
-            if let Some((k, _)) = part.split_once('=') {
-                let lower = k.trim().to_lowercase();
-                if matches!(lower.as_str(), "pwd" | "password") {
-                    return format!("{}=********", k.trim());
-                }
-            }
-            part.trim().to_string()
-        })
-        .collect::<Vec<_>>()
-        .join(";")
-}
-
 pub fn config_file_path() -> PathBuf {
     if let Some(appdata) = env::var_os("APPDATA") {
         return PathBuf::from(appdata).join("Granthika").join("db-config.json");
@@ -178,9 +184,11 @@ pub fn config_file_path() -> PathBuf {
 mod dpapi {
     use base64::Engine;
     use std::ptr;
+    use zeroize::Zeroizing;
 
     const CRYPTPROTECT_UI_FORBIDDEN: u32 = 0x1;
-    const ENTROPY: &[u8] = b"GranthikaDbConfigV1";
+    const ENTROPY_V1: &[u8] = b"GranthikaDbConfigV1";
+    const ENTROPY_V2: &[u8] = b"GranthikaDbConfigV2";
     const PREFIX: &str = "dpapi:";
 
     #[repr(C)]
@@ -221,7 +229,7 @@ mod dpapi {
         value.starts_with(PREFIX)
     }
 
-    pub fn seal(plain: &str) -> Result<String, String> {
+    fn seal_with_entropy(plain: &str, entropy_bytes: &[u8]) -> Result<String, String> {
         if plain.is_empty() || is_sealed(plain) {
             return Ok(plain.to_string());
         }
@@ -230,8 +238,8 @@ mod dpapi {
             pb_data: plain.as_ptr() as *mut u8,
         };
         let entropy = DataBlob {
-            cb_data: ENTROPY.len() as u32,
-            pb_data: ENTROPY.as_ptr() as *mut u8,
+            cb_data: entropy_bytes.len() as u32,
+            pb_data: entropy_bytes.as_ptr() as *mut u8,
         };
         let mut out = DataBlob {
             cb_data: 0,
@@ -259,18 +267,22 @@ mod dpapi {
         Ok(format!("{PREFIX}{encoded}"))
     }
 
-    pub fn unseal(value: &str) -> Option<String> {
+    pub fn seal_v2(plain: &str) -> Result<String, String> {
+        seal_with_entropy(plain, ENTROPY_V2)
+    }
+
+    fn unseal_with_entropy(value: &str, entropy_bytes: &[u8]) -> Option<Zeroizing<String>> {
         let Some(b64) = value.strip_prefix(PREFIX) else {
-            return Some(value.to_string());
+            return Some(Zeroizing::new(value.to_string()));
         };
-        let mut raw = base64::engine::general_purpose::STANDARD.decode(b64.trim()).ok()?;
+        let mut raw = Zeroizing::new(base64::engine::general_purpose::STANDARD.decode(b64.trim()).ok()?);
         let in_blob = DataBlob {
             cb_data: u32::try_from(raw.len()).ok()?,
             pb_data: raw.as_mut_ptr(),
         };
         let entropy = DataBlob {
-            cb_data: ENTROPY.len() as u32,
-            pb_data: ENTROPY.as_ptr() as *mut u8,
+            cb_data: entropy_bytes.len() as u32,
+            pb_data: entropy_bytes.as_ptr() as *mut u8,
         };
         let mut out = DataBlob {
             cb_data: 0,
@@ -290,26 +302,47 @@ mod dpapi {
         if ok == 0 || out.pb_data.is_null() {
             return None;
         }
-        let bytes = unsafe { std::slice::from_raw_parts(out.pb_data, out.cb_data as usize) }.to_vec();
+        let bytes = Zeroizing::new(
+            unsafe { std::slice::from_raw_parts(out.pb_data, out.cb_data as usize) }.to_vec(),
+        );
         unsafe {
+            ptr::write_bytes(out.pb_data, 0, out.cb_data as usize);
             LocalFree(out.pb_data.cast());
         }
-        String::from_utf8(bytes).ok()
+        String::from_utf8(bytes.to_vec()).ok().map(Zeroizing::new)
+    }
+
+    pub fn unseal_v1(value: &str) -> Option<String> {
+        unseal_with_entropy(value, ENTROPY_V1).map(|z| z.to_string())
+    }
+
+    pub fn unseal_v2(value: &str) -> Option<Zeroizing<String>> {
+        unseal_with_entropy(value, ENTROPY_V2)
     }
 }
 
 #[cfg(not(windows))]
 mod dpapi {
-    pub fn is_sealed(_: &str) -> bool {
-        true
-    }
-    pub fn seal(plain: &str) -> Result<String, String> {
+    use zeroize::Zeroizing;
+
+    pub fn seal_v2(plain: &str) -> Result<String, String> {
         Ok(plain.to_string())
     }
-    pub fn unseal(value: &str) -> Option<String> {
+    pub fn unseal_v1(value: &str) -> Option<String> {
         Some(value.to_string())
     }
+    pub fn unseal_v2(value: &str) -> Option<Zeroizing<String>> {
+        Some(Zeroizing::new(value.to_string()))
+    }
 }
+
+#[derive(Serialize, Deserialize)]
+struct SealedEnvelope {
+    format: String,
+    sealed: String,
+}
+
+const ENVELOPE_FORMAT_V2: &str = "dpapi-v2";
 
 pub fn save_config_file(settings: &Settings) -> Result<(), String> {
     let path = config_file_path();
@@ -318,34 +351,39 @@ pub fn save_config_file(settings: &Settings) -> Result<(), String> {
             .map_err(|e| format!("Unable to create configuration folder: {e}"))?;
     }
     let mut stored = settings.clone();
-    stored.password = dpapi::seal(&stored.password)?;
-    if let Some(cs) = stored.connection_string.take() {
-        stored.connection_string = Some(dpapi::seal(&cs)?);
-    }
-    let json = serde_json::to_string_pretty(&stored)
-        .map_err(|e| format!("Unable to serialize configuration: {e}"))?;
+    // Never persist raw connection strings to disk; parsed fields carry all parameters.
+    stored.connection_string = None;
+    let payload = Zeroizing::new(
+        serde_json::to_string(&stored)
+            .map_err(|e| format!("Unable to serialize configuration: {e}"))?,
+    );
+    let sealed = dpapi::seal_v2(&payload)?;
+    let envelope = SealedEnvelope {
+        format: ENVELOPE_FORMAT_V2.to_string(),
+        sealed,
+    };
+    let json = serde_json::to_string_pretty(&envelope)
+        .map_err(|e| format!("Unable to serialize sealed configuration: {e}"))?;
     fs::write(&path, json).map_err(|e| format!("Unable to save configuration file: {e}"))?;
     Ok(())
 }
 
 pub fn load_saved_config_file() -> Option<Settings> {
     let path = config_file_path();
-    let raw = fs::read_to_string(path).ok()?;
-    let mut settings = serde_json::from_str::<Settings>(&raw).ok()?;
-    let mut needs_migration = false;
-    if !settings.password.is_empty() && !dpapi::is_sealed(&settings.password) {
-        needs_migration = true;
-    }
-    settings.password = dpapi::unseal(&settings.password)?;
-    if let Some(cs) = settings.connection_string.take() {
-        if !cs.is_empty() && !dpapi::is_sealed(&cs) {
-            needs_migration = true;
+    let raw = Zeroizing::new(fs::read_to_string(path).ok()?);
+    if let Ok(env) = serde_json::from_str::<SealedEnvelope>(&raw) {
+        if env.format == ENVELOPE_FORMAT_V2 && !env.sealed.is_empty() {
+            let plain_json = dpapi::unseal_v2(&env.sealed)?;
+            let mut settings = serde_json::from_str::<Settings>(&plain_json).ok()?;
+            settings.connection_string = None;
+            return Some(settings);
         }
-        settings.connection_string = Some(dpapi::unseal(&cs)?);
     }
-    if needs_migration {
-        let _ = save_config_file(&settings);
-    }
+    // Legacy v1 per-field DPAPI migration -> re-save as full-envelope dpapi-v2.
+    let mut settings = serde_json::from_str::<Settings>(&raw).ok()?;
+    settings.password = dpapi::unseal_v1(&settings.password)?;
+    settings.connection_string = None;
+    let _ = save_config_file(&settings);
     Some(settings)
 }
 
@@ -581,9 +619,12 @@ fn load_soul_registry_settings() -> Option<Settings> {
         return None;
     }
 
-    let mode = if !cs.trim().is_empty() && raw_server.is_none() && dsn.is_none() {
-        ConnectionMode::ConnectionString
-    } else if dsn.is_some() && reg.get("Server IP/serverip").map(|s| s.trim().is_empty()).unwrap_or(true) {
+    let mode = if dsn.is_some()
+        && reg
+            .get("Server IP/serverip")
+            .map(|s| s.trim().is_empty())
+            .unwrap_or(true)
+    {
         ConnectionMode::Dsn
     } else {
         ConnectionMode::Server
@@ -601,11 +642,7 @@ fn load_soul_registry_settings() -> Option<Settings> {
         username,
         password,
         dsn,
-        connection_string: if cs.trim().is_empty() {
-            None
-        } else {
-            Some(cs)
-        },
+        connection_string: None,
         encrypt: EncryptMode::Off,
         trust_cert: true,
     })
@@ -670,14 +707,12 @@ impl Settings {
     }
 
     pub fn load_startup() -> StartupSettings {
-        let soul_detected = load_soul_registry_settings();
-
         if let Some(env_settings) = load_env_override() {
             return StartupSettings {
                 settings: env_settings,
                 configured: true,
                 source: "env".to_string(),
-                soul_detected,
+                soul_detected: None,
             };
         }
 
@@ -686,9 +721,11 @@ impl Settings {
                 settings: saved,
                 configured: true,
                 source: "saved".to_string(),
-                soul_detected,
+                soul_detected: None,
             };
         }
+
+        let soul_detected = load_soul_registry_settings();
 
         let dev_token = env::var("GRANTHIKA_DEV_TOKEN")
             .map(|v| !v.trim().is_empty())
@@ -909,7 +946,7 @@ impl Settings {
                 };
 
                 Ok(Self {
-                    mode: ConnectionMode::ConnectionString,
+                    mode: ConnectionMode::Server,
                     server: host,
                     port: explicit_port.unwrap_or(1433),
                     explicit_port,
@@ -918,7 +955,7 @@ impl Settings {
                     username,
                     password,
                     dsn,
-                    connection_string: Some(raw_cs.to_string()),
+                    connection_string: None,
                     encrypt,
                     trust_cert,
                 })
