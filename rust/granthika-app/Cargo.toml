@@ -1,0 +1,25 @@
+[package]
+name = "granthika-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Granthika desktop shell"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tokio.workspace = true
+axum.workspace = true
+granthika-server = { path = "../server" }
+serde_json.workspace = true
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
