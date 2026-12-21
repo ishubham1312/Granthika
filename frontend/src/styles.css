@@ -3018,7 +3018,7 @@
 /* Hide the browser's native password-reveal eye; password fields use the app's own control. */
 input[type='password']::-ms-reveal,
 input[type='password']::-ms-clear {
-  display: none;
+  display: none !important;
 }
 
 /* Redesigned unified top navbar with browser-style rearrangeable tabs */

@@ -16,7 +16,9 @@ API server.
 
 The result is one executable with no Python, no Node.js, and no bundled Chromium.
 It uses the WebView2 runtime already present on Windows and a native multi-threaded
-Rust server, which keeps startup and memory use low on modest hardware.
+Rust server, which keeps startup fast. The tradeoff is higher memory use than the
+legacy WPF client: WebView2 hosts a Chromium runtime in separate processes. Measured
+figures are in the [SOUL comparison](docs/GRANTHIKA_VS_SOUL_3.0.md).
 
 ## Requirements
 
@@ -130,6 +132,14 @@ backend and the UI was exercised only through navigation, search, and rendering.
 
 Detailed evidence and residual risks are in
 [`docs/GRANTHIKA_VERIFICATION.md`](docs/GRANTHIKA_VERIFICATION.md).
+
+## Comparison with SOUL 3.0.4
+
+A measured comparison against the installed SOUL 3.0.4 client is in
+[`docs/GRANTHIKA_VS_SOUL_3.0.md`](docs/GRANTHIKA_VS_SOUL_3.0.md), with DOCX and PDF
+versions alongside. It covers launch and login benchmarks, memory, install footprint,
+reliability, and the security defect fixed in the login path — including the issues
+Granthika does **not** claim to fix.
 
 ## Known caveats
 

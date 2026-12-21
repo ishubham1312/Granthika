@@ -1,0 +1,5 @@
+How Granthika Handles Connection Strings (vs SOUL)
+
+SOUL: Writes Connection String, Password, Server IP, User Name, and ODBC Data Source Name into HKEY_CURRENT_USER\Software\VB and VBA Program Settings\SOUL.
+
+Granthika: Never writes connection strings or DB credentials to the Windows Registry. It stores settings only in %APPDATA%\Granthika\db-config.json protected with Windows DPAPI (CryptProtectData bound to the logged-in Windows account + application entropy). Legacy SOUL registry keys are read only during first-run setup when db-config.json does not exist yet.

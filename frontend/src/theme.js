@@ -1,12 +1,19 @@
 
 
 
-import { createTheme } from '@mui/material/styles'// -----------------------------------------------------------------------------// Granthika design tokens//// One source of truth 
-for both the MUI theme and the CSS custom properties used// by styles.css. Keeping them together means light/dark mode never drifts// between component styles and plain CSS classes.// -----------------------------------------------------------------------------
+import { createTheme } from '@mui/material/styles'
+// -----------------------------------------------------------------------------
+// Granthika design tokens
+//
+// One source of truth for both the MUI theme and the CSS custom properties used
+// by styles.css. Keeping them together means light/dark mode never drifts
+// between component styles and plain CSS classes.
+// -----------------------------------------------------------------------------
 
 
 export 
-const FONT_STACK =  '"Plus Jakarta Sans", "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'const shared = {  radiusSm: 8,  radiusMd: 12,  radiusLg: 18,  radiusXl: 22,  sidebarWidth: 260,  sidebarCollapsedWidth: 80,  statusbarHeight: 28,  fontStack: FONT_STACK,}
+const FONT_STACK =  '"Plus Jakarta Sans", "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+const shared = {  radiusSm: 8,  radiusMd: 12,  radiusLg: 18,  radiusXl: 22,  sidebarWidth: 260,  sidebarCollapsedWidth: 80,  statusbarHeight: 28,  fontStack: FONT_STACK,}
 
 
 
@@ -14,7 +21,10 @@ export
 const TOKENS = {  light: {    ...shared,    bg: '#F4F6FA',    bgAccent: '#EEF2F6',    surface: '#FFFFFF',    surface2: '#F8FAFC',    surface3: '#F1F5F9',    sidebar: '#FFFFFF',    text: '#0F172A',    text2: '#64748B',    text3: '#94A3B8',    border: '#EAECF0',    borderStrong: '#D0D5DD',    primary: '#2563EB',    primaryStrong: '#1D4ED8',    primaryHover: '#3B82F6',    primarySoft: '#EFF6FF',    primaryContrast: '#FFFFFF',    accent: '#F59E0B',    accentSoft: '#FEF3C7',    success: '#10B981',    successSoft: '#D1FAE5',    warning: '#F59E0B',    warningSoft: '#FEF3C7',    error: '#EF4444',    errorSoft: '#FEE2E2',    info: '#0EA5E9',    infoSoft: '#E0F2FE',    inputBg: '#FFFFFF',    menuBg: '#FFFFFF',    navHover: '#F8FAFC',    navActive: '#EFF6FF',    track: '#E2E8F0',    scrim: 'rgba(15, 23, 42, 0.45)',    tooltipBg: '#0F172A',    tooltipText: '#F8FAFC',    shadowSm: '0 1px 3px rgba(15, 23, 42, 0.05)',    shadowMd: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',    shadowLg: '0 12px 32px -4px rgba(15, 23, 42, 0.08)',    ring: 'rgba(37, 99, 235, 0.2)',    heroFrom: '#1D4ED8',    heroTo: '#3B82F6',    heroText: '#FFFFFF',    heroMuted: 'rgba(255, 255, 255, 0.8)',    heroGlass: 'rgba(255, 255, 255, 0.16)',    heroGlassHover: 'rgba(255, 255, 255, 0.24)',  },  dark: {    ...shared,    bg: '#0B0F19',    bgAccent: '#0F172A',    surface: '#111827',    surface2: '#182234',    surface3: '#1F293D',    sidebar: '#0D1424',    text: '#F8FAFC',    text2: '#94A3B8',    text3: '#64748B',    border: '#1E293B',    borderStrong: '#334155',    primary: '#3B82F6',    primaryStrong: '#2563EB',    primaryHover: '#60A5FA',    primarySoft: 'rgba(59, 130, 246, 0.15)',    primaryContrast: '#0B0F19',    accent: '#F59E0B',    accentSoft: 'rgba(245, 158, 11, 0.14)',    success: '#10B981',    successSoft: 'rgba(16, 185, 129, 0.14)',    warning: '#F59E0B',    warningSoft: 'rgba(245, 158, 11, 0.14)',    error: '#EF4444',    errorSoft: 'rgba(239, 68, 68, 0.14)',    info: '#38BDF8',    infoSoft: 'rgba(56, 189, 248, 0.14)',    inputBg: '#0D1424',    menuBg: '#111827',    navHover: '#182234',    navActive: 'rgba(59, 130, 246, 0.15)',    track: '#1E293B',    scrim: 'rgba(0, 0, 0, 0.65)',    tooltipBg: '#F8FAFC',    tooltipText: '#0B0F19',    shadowSm: '0 1px 3px rgba(0, 0, 0, 0.3)',    shadowMd: '0 6px 24px -4px rgba(0, 0, 0, 0.5)',    shadowLg: '0 16px 40px -6px rgba(0, 0, 0, 0.7)',    ring: 'rgba(59, 130, 246, 0.28)',    heroFrom: '#1E3A8A',    heroTo: '#2563EB',    heroText: '#FFFFFF',    heroMuted: 'rgba(236, 238, 255, 0.72)',    heroGlass: 'rgba(255, 255, 255, 0.10)',    heroGlassHover: 'rgba(255, 255, 255, 0.18)',  },}
 
 
-const CSS_VAR_NAMES = {  bg: '--bg',  bgAccent: '--bg-accent',  surface: '--surface',  surface2: '--surface-2',  surface3: '--surface-3',  sidebar: '--sidebar-bg',  text: '--text',  text2: '--text-2',  text3: '--text-3',  border: '--border',  borderStrong: '--border-strong',  primary: '--primary',  primaryStrong: '--primary-strong',  primaryHover: '--primary-hover',  primarySoft: '--primary-soft',  primaryContrast: '--primary-contrast',  accent: '--accent',  accentSoft: '--accent-soft',  success: '--success',  successSoft: '--success-soft',  warning: '--warning',  warningSoft: '--warning-soft',  error: '--error',  errorSoft: '--error-soft',  info: '--info',  infoSoft: '--info-soft',  inputBg: '--input-bg',  menuBg: '--menu-bg',  navHover: '--nav-hover',  navActive: '--nav-active',  track: '--track',  scrim: '--scrim',  tooltipBg: '--tooltip-bg',  tooltipText: '--tooltip-text',  shadowSm: '--shadow-sm',  shadowMd: '--shadow-md',  shadowLg: '--shadow-lg',  ring: '--ring',  heroFrom: '--hero-from',  heroTo: '--hero-to',  heroText: '--hero-text',  heroMuted: '--hero-muted',  heroGlass: '--hero-glass',  heroGlassHover: '--hero-glass-hover',  radiusSm: '--radius-sm',  radiusMd: '--radius-md',  radiusLg: '--radius-lg',  radiusXl: '--radius-xl',  fontStack: '--font-stack',  sidebarWidth: '--sidebar-width',  sidebarCollapsedWidth: '--sidebar-collapsed-width',  statusbarHeight: '--statusbar-height',}// Numeric layout tokens must carry a CSS unit once they leave the MUI theme.const PX_TOKENS = new Set([  'radiusSm',  'radiusMd',  'radiusLg',  'radiusXl',  'sidebarWidth',  'sidebarCollapsedWidth',  'statusbarHeight',])/** Apply the design tokens to the document as CSS custom properties. */
+const CSS_VAR_NAMES = {  bg: '--bg',  bgAccent: '--bg-accent',  surface: '--surface',  surface2: '--surface-2',  surface3: '--surface-3',  sidebar: '--sidebar-bg',  text: '--text',  text2: '--text-2',  text3: '--text-3',  border: '--border',  borderStrong: '--border-strong',  primary: '--primary',  primaryStrong: '--primary-strong',  primaryHover: '--primary-hover',  primarySoft: '--primary-soft',  primaryContrast: '--primary-contrast',  accent: '--accent',  accentSoft: '--accent-soft',  success: '--success',  successSoft: '--success-soft',  warning: '--warning',  warningSoft: '--warning-soft',  error: '--error',  errorSoft: '--error-soft',  info: '--info',  infoSoft: '--info-soft',  inputBg: '--input-bg',  menuBg: '--menu-bg',  navHover: '--nav-hover',  navActive: '--nav-active',  track: '--track',  scrim: '--scrim',  tooltipBg: '--tooltip-bg',  tooltipText: '--tooltip-text',  shadowSm: '--shadow-sm',  shadowMd: '--shadow-md',  shadowLg: '--shadow-lg',  ring: '--ring',  heroFrom: '--hero-from',  heroTo: '--hero-to',  heroText: '--hero-text',  heroMuted: '--hero-muted',  heroGlass: '--hero-glass',  heroGlassHover: '--hero-glass-hover',  radiusSm: '--radius-sm',  radiusMd: '--radius-md',  radiusLg: '--radius-lg',  radiusXl: '--radius-xl',  fontStack: '--font-stack',  sidebarWidth: '--sidebar-width',  sidebarCollapsedWidth: '--sidebar-collapsed-width',  statusbarHeight: '--statusbar-height',}
+// Numeric layout tokens must carry a CSS unit once they leave the MUI theme.
+const PX_TOKENS = new Set([  'radiusSm',  'radiusMd',  'radiusLg',  'radiusXl',  'sidebarWidth',  'sidebarCollapsedWidth',  'statusbarHeight',])
+/** Apply the design tokens to the document as CSS custom properties. */
 
 
 export 
@@ -22,9 +32,13 @@ function applyCssTokens(mode) {
 if (typeof document === 'undefined') 
 return  
 const tokens = TOKENS[mode] || TOKENS.light  
-const root = document.documentElement  Object.entries(CSS_VAR_NAMES).forEach(([key, cssName]) => {    
+const root = document.documentElement
+  Object.entries(CSS_VAR_NAMES).forEach(([key, cssName]) => {    
 const value = tokens[key]    
-if (value !== undefined) {      root.style.setProperty(cssName, PX_TOKENS.has(key) ? `${value}px` : String(value))    }  })  root.dataset.theme = mode  root.style.colorScheme = mode}
+if (value !== undefined) {      root.style.setProperty(cssName, PX_TOKENS.has(key) ? `${value}px` : String(value))    }  })
+  root.dataset.theme = mode
+  root.style.colorScheme = mode
+}
 
 
 

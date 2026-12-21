@@ -11,43 +11,12 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <title>Granthika</title>
-    <script type="module" crossorigin src="./assets/index-DJ-1n-GB.js"></script>
+    <title>SOUL 3.0</title>
+    <script type="module" crossorigin src="./assets/index-DXICqeBW.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vendor-wEL_kT4b.js">
     <link rel="modulepreload" crossorigin href="./assets/react-C1-Z_IxF.js">
-    <link rel="modulepreload" crossorigin href="./assets/mui-464Q19eK.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CCaavW4u.css">
-    <script>
-      (function () {
-        try {
-          var saved = window.localStorage.getItem("soul.colorMode");
-          var mode =
-            saved === "dark" || saved === "light"
-              ? saved
-              : window.matchMedia &&
-                  window.matchMedia("(prefers-color-scheme: dark)").matches
-                ? "dark"
-                : "light";
-          var bg = mode === "dark" ? "#0B0F19" : "#F4F6FA";
-          var root = document.documentElement;
-          root.style.colorScheme = mode;
-          root.style.backgroundColor = bg;
-          var style = document.createElement("style");
-          style.textContent = "html, body { background-color: " + bg + "; }";
-          document.head.appendChild(style);
-          var observer = new MutationObserver(function () {
-            if (root.getAttribute("data-theme")) {
-              style.remove();
-              observer.disconnect();
-            }
-          });
-          observer.observe(root, {
-            attributes: true,
-            attributeFilter: ["data-theme"],
-          });
-        } catch (error) {}
-      })();
-    </script>
+    <link rel="modulepreload" crossorigin href="./assets/mui-D5Xsa4KD.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-ZmgoNj9d.css">
   </head>
   <body>
     <div id="root"></div>
