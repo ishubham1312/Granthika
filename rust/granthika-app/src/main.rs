@@ -219,7 +219,6 @@ const WEBVIEW2_LEAN_ARGS: &str = concat!(
     "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,",
     "Translate,OptimizationHints,MediaRouter,PaintHolding,",
     "SpareRendererForSitePerProcess,CalculateNativeWinOcclusion ",
-    "--in-process-gpu ",
     "--renderer-process-limit=1 ",
     "--disable-extensions ",
     "--disable-background-networking ",
@@ -228,8 +227,7 @@ const WEBVIEW2_LEAN_ARGS: &str = concat!(
     "--disable-default-apps ",
     "--disable-gpu-shader-disk-cache ",
     "--disk-cache-size=1048576 ",
-    "--media-cache-size=1 ",
-    "--js-flags=--max-old-space-size=48"
+    "--media-cache-size=1"
 );
 
 fn main() {

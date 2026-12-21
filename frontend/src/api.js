@@ -49,7 +49,15 @@ export async function apiBase() {
       try {
         if (window.soul?.apiBase) return await window.soul.apiBase()
       } catch (error) {
-        // fall through to default
+        // fall through to browser/default base
+      }
+      const envBase = (import.meta.env?.VITE_API_BASE || '').trim().replace(/\/+$/, '')
+      if (envBase) return envBase
+      if (
+        typeof window !== 'undefined' &&
+        (window.location?.protocol === 'http:' || window.location?.protocol === 'https:')
+      ) {
+        return ''
       }
       return DEFAULT_BASE
     })()

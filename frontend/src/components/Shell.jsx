@@ -239,6 +239,8 @@ function PasswordDialog({ open, onClose }) {
 }
 
 function HelpDialog({ open, onClose, user, library }) {
+  const { mode } = useColorMode()
+  const logoSrc = mode === 'dark' ? './assets/dark.png' : './assets/Light.png'
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Help &amp; shortcuts</DialogTitle>
@@ -665,15 +667,17 @@ export default function Shell({ user, library, onLogout, onLibraryChange }) {
           <LogoutOutlinedIcon fontSize="small" />
           Log out
         </MenuItem>
-        <MenuItem
-          onClick={() => {
-            closeAccount()
-            setExitOpen(true)
-          }}
-        >
-          <ExitToAppOutlinedIcon fontSize="small" />
-          Exit Granthika
-        </MenuItem>
+        {typeof window !== 'undefined' && window.soul?.quit ? (
+          <MenuItem
+            onClick={() => {
+              closeAccount()
+              setExitOpen(true)
+            }}
+          >
+            <ExitToAppOutlinedIcon fontSize="small" />
+            Exit Granthika
+          </MenuItem>
+        ) : null}
       </Menu>
 
       <PasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} />

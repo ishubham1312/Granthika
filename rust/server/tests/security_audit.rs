@@ -17,7 +17,7 @@ use granthika_server::config::{
 use granthika_server::crypto::{
     answer_matches, encrypt_password, hash_answer, is_modern_hash, password_matches,
 };
-use granthika_server::{api_router, AppState};
+use granthika_server::{api_router, web_router, AppState};
 
 fn test_state(configured: bool) -> AppState {
     let settings = Settings {
@@ -407,4 +407,75 @@ async fn attack_http_endpoints_unauthenticated_forged_cors_and_headers() {
         .await
         .unwrap();
     assert_eq!(reset_res.status(), StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn web_router_serves_spa_and_isolates_unknown_api_routes() {
+    let temp_dir = std::env::temp_dir().join(format!(
+        "granthika_web_test_{}",
+        chrono::Utc::now().timestamp_nanos_opt().unwrap_or(1)
+    ));
+    std::fs::create_dir_all(temp_dir.join("assets")).unwrap();
+    std::fs::write(temp_dir.join("index.html"), "<html><body>Granthika</body></html>").unwrap();
+    std::fs::write(temp_dir.join("assets").join("app.js"), "console.log(1);").unwrap();
+
+    let app = web_router(test_state(true), &temp_dir);
+
+    let root_res = app
+        .clone()
+        .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(root_res.status(), StatusCode::OK);
+    assert_eq!(
+        root_res
+            .headers()
+            .get(header::CACHE_CONTROL)
+            .and_then(|v| v.to_str().ok()),
+        Some("no-store")
+    );
+
+    let spa_res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/circulation/issue")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(spa_res.status(), StatusCode::OK);
+
+    let asset_res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/assets/app.js")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(asset_res.status(), StatusCode::OK);
+    assert_eq!(
+        asset_res
+            .headers()
+            .get(header::CACHE_CONTROL)
+            .and_then(|v| v.to_str().ok()),
+        Some("public, max-age=31536000, immutable")
+    );
+
+    let api_missing = app
+        .oneshot(
+            Request::builder()
+                .uri("/api/does-not-exist")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(api_missing.status(), StatusCode::NOT_FOUND);
+
+    let _ = std::fs::remove_dir_all(&temp_dir);
 }

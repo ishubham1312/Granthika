@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Box, CircularProgress, Typography } from '@mui/material'
 import { api, getToken, setToken } from './api'
+import { ErrorBoundary } from './components/common'
 import DatabaseSetup from './components/DatabaseSetup'
 import Login from './components/Login'
 import Shell from './components/Shell'
@@ -127,6 +128,7 @@ export default function App() {
   return (
     <div className="app-window-root">
       <div className="app-window-body">
+        <ErrorBoundary>
         {booting ? (
           <Box className="boot-screen">
             <div className="boot-topbar app-titlebar">
@@ -199,6 +201,7 @@ export default function App() {
             onLibraryChange={handleLibraryChange}
           />
         )}
+        </ErrorBoundary>
       </div>
     </div>
   )

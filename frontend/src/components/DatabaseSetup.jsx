@@ -40,7 +40,7 @@ function initialFormFromStatus(status) {
   const src = useSoul ? status.soulDetected : status?.config || {}
   return {
     mode: src.mode || 'server',
-    server: src.server || r`.\SQLEXPRESS`,
+    server: src.server || '.\\SQLEXPRESS',
     port: src.port ? String(src.port) : '',
     database: src.database || 'SOUL30New1',
     username: src.username || 'sa',
@@ -132,7 +132,7 @@ export default function DatabaseSetup({ initialStatus, canCancel = false, onConn
     setDatabases([])
     setForm({
       mode: soulDetected.mode || 'server',
-      server: soulDetected.server || r`.\SQLEXPRESS`,
+      server: soulDetected.server || '.\\SQLEXPRESS',
       port: soulDetected.port ? String(soulDetected.port) : '',
       database: soulDetected.database || 'SOUL30New1',
       username: soulDetected.username || 'sa',
@@ -387,7 +387,7 @@ export default function DatabaseSetup({ initialStatus, canCancel = false, onConn
                           type="button"
                           className="setup-preset-btn"
                           onClick={() => {
-                            setField('server', r`.\SQLEXPRESS`)
+                            setField('server', '.\\SQLEXPRESS')
                             setField('port', '')
                           }}
                         >

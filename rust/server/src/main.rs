@@ -1,4 +1,32 @@
-use granthika_server::{api_router, crypto, db::SqlParam, AppState, Settings};
+use std::path::PathBuf;
+
+use granthika_server::{api_router, crypto, db::SqlParam, web_router, AppState, Settings};
+
+fn find_static_dir() -> Option<PathBuf> {
+    if let Ok(custom) = std::env::var("GRANTHIKA_STATIC_DIR") {
+        let path = PathBuf::from(custom.trim());
+        if path.join("index.html").is_file() {
+            return Some(path);
+        }
+    }
+    let mut candidates = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("dist"));
+            candidates.push(dir.join("frontend").join("dist"));
+            candidates.push(dir.join("..").join("..").join("frontend").join("dist"));
+            candidates.push(dir.join("..").join("..").join("..").join("frontend").join("dist"));
+        }
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.join("frontend").join("dist"));
+        candidates.push(cwd.join("dist"));
+        candidates.push(cwd.join("..").join("frontend").join("dist"));
+    }
+    candidates
+        .into_iter()
+        .find(|path| path.join("index.html").is_file())
+}
 
 async fn run_set_password(username: &str) -> Result<(), Box<dyn std::error::Error>> {
     let uname = username.trim();
@@ -63,13 +91,34 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if configured {
         state.db.warm(2);
     }
-    let app = api_router(state);
-    let port: u16 = std::env::var("SOUL_BACKEND_PORT")
+    let static_dir = find_static_dir();
+    let app = match &static_dir {
+        Some(dir) => {
+            tracing::info!(static_dir = %dir.display(), "Serving Granthika web frontend");
+            web_router(state, dir)
+        }
+        None => {
+            tracing::warn!("No frontend dist directory found (set GRANTHIKA_STATIC_DIR); serving API only");
+            api_router(state)
+        }
+    };
+    let host = std::env::var("GRANTHIKA_HOST")
+        .or_else(|_| std::env::var("HOST"))
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "0.0.0.0".to_string());
+    let port: u16 = std::env::var("PORT")
+        .or_else(|_| std::env::var("GRANTHIKA_PORT"))
+        .or_else(|_| std::env::var("SOUL_BACKEND_PORT"))
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(8756);
-    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
-    tracing::info!("Granthika API listening on http://127.0.0.1:{port}");
+    let listener = tokio::net::TcpListener::bind((host.as_str(), port)).await?;
+    tracing::info!("Granthika web server listening on http://{host}:{port}");
+    if host == "0.0.0.0" {
+        tracing::info!("Open in browser: http://localhost:{port}");
+    }
     axum::serve(listener, app).await?;
     Ok(())
 }
